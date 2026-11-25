@@ -20,6 +20,15 @@ async function authorize(event) {
   return user?.app_metadata?.role === 'admin';
 }
 
+async function authorizationResponse(event) {
+  try {
+    return await authorize(event) ? null : reply(401, { message: 'Administrator sign-in is required.' });
+  } catch (error) {
+    console.error('Admin authorization service failed:', error.message);
+    return reply(503, { message: 'Administrator service is temporarily unavailable. Check the Supabase server configuration.' });
+  }
+}
+
 function filterFields(resource, input) {
   const data = {};
   for (const key of resources[resource].fields) if (Object.hasOwn(input, key)) data[key] = input[key];
@@ -51,21 +60,19 @@ export const handler = async event => {
   }
 
   if (event.httpMethod !== 'GET') {
-    try {
-      if (!(await authorize(event))) return reply(401, { message: 'Administrator sign-in is required.' });
-    } catch (error) {
-      console.error('Admin authorization failed:', error.message);
-      return reply(503, { message: 'Administrator service is temporarily unavailable.' });
-    }
+    const authResponse = await authorizationResponse(event);
+    if (authResponse) return authResponse;
   }
 
   try {
     if (event.httpMethod === 'GET' && resources[resource] && params.get('all') === 'true') {
-      if (!(await authorize(event))) return reply(401, { message: 'Administrator sign-in is required.' });
+      const authResponse = await authorizationResponse(event);
+      if (authResponse) return authResponse;
       return reply(200, await database(`${resource}?select=*&order=created_at.desc`));
     }
     if (event.httpMethod === 'GET' && resource === 'applications') {
-      if (!(await authorize(event))) return reply(401, { message: 'Administrator sign-in is required.' });
+      const authResponse = await authorizationResponse(event);
+      if (authResponse) return authResponse;
       return reply(200, await database('applications?select=*&order=created_at.desc'));
     }
     if (event.httpMethod === 'GET' && resources[resource]) {
@@ -97,6 +104,10 @@ export const handler = async event => {
     return reply(400, { message: 'Unsupported dashboard request.' });
   } catch (error) {
     console.error('Admin API request failed:', error.message);
+    const serviceFailure = error.message === 'Server configuration is incomplete.' ||
+      /^Database request failed \(/u.test(error.message) ||
+      (error instanceof TypeError && /fetch failed/u.test(error.message));
+    if (serviceFailure) return reply(503, { message: 'Admin database service is temporarily unavailable. Check the Supabase server variables in Netlify.' });
     return reply(400, { message: 'The request could not be completed. Check the entered values.' });
   }
 };
