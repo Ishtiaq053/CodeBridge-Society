@@ -42,16 +42,18 @@ p{text-wrap:pretty}
 
 /* header */
 .top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:1.1rem;min-height:64px}
-.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;margin-right:auto}
+.top .wrap{display:flex;align-items:center;gap:.75rem;min-height:64px}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;margin-right:0;white-space:nowrap;flex:none}
 .brand svg{width:44px;height:auto;display:block}
 .wm{font-size:1.6rem;letter-spacing:-0.035em;line-height:1;display:flex}
 .wm b{font-weight:800}.wm span{font-weight:400;opacity:.72}
-.nav{display:flex;gap:1.35rem;font-size:.92rem;font-weight:500;align-items:center}
-.nav a{text-decoration:none;color:var(--muted);padding:.4rem 0;border-bottom:2px solid transparent}
+.nav{display:flex;flex:1;justify-content:space-between;gap:clamp(.35rem,.8vw,.75rem);min-width:0;font-size:clamp(.76rem,.84vw,.9rem);font-weight:500;align-items:center}
+.nav a{text-decoration:none;color:var(--muted);padding:.4rem 0;border-bottom:2px solid transparent;white-space:nowrap;flex:none}
 .nav a:hover{color:var(--ink);border-bottom-color:var(--gold)}
 .nav a.nav-cta{background:var(--ink);color:var(--bg);padding:.42rem .85rem;border-radius:4px;border-bottom:0;font-weight:700}
 .nav a.nav-cta:hover{opacity:.9}
+.nav a.nav-admin{color:var(--ink);font-weight:700}
+.nav a.nav-admin:hover{border-bottom-color:var(--teal)}
 .iconbtn{width:40px;height:40px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:4px;cursor:pointer}
 .iconbtn:hover{border-color:var(--ink)}
 .iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -60,9 +62,11 @@ p{text-wrap:pretty}
 @media (max-width:1040px){
   .nav{display:none}.burger{display:grid}
   .mpanel{border-top:1px solid var(--line);background:var(--bg)}
-  .mpanel .wrap{display:block;min-height:0}
+  .mpanel .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding-block:.75rem .9rem;min-height:0}
   .mpanel.open{display:block}
-  .mpanel a{display:block;padding:.9rem 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500}
+  .mpanel a{display:flex;align-items:center;min-height:46px;padding:.65rem .75rem;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:.88rem;font-weight:600;line-height:1.25}
+  .mpanel a:hover,.mpanel a:focus-visible{border-color:var(--teal);background:var(--teal-soft)}
+  .mpanel a:last-child{grid-column:1/-1;justify-content:center;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 }
 
 /* shared */
@@ -88,6 +92,15 @@ h1.motto span{display:block}
 h1.motto .w2{color:var(--teal-text)}
 h1.motto .w3{color:var(--gold-text)}
 h1.motto i{font-style:normal;color:var(--ink);opacity:.9}
+@keyframes motto-word-focus{
+  0%,5%,100%{filter:blur(0);opacity:1;transform:translateY(0)}
+  10%,17%{filter:blur(5px);opacity:.55;transform:translateY(2px)}
+  24%,34%{filter:blur(0);opacity:1;transform:translateY(0)}
+}
+h1.motto .w1{animation:motto-word-focus 6s ease-in-out infinite 0s}
+h1.motto .w2{animation:motto-word-focus 6s ease-in-out infinite 2s}
+h1.motto .w3{animation:motto-word-focus 6s ease-in-out infinite 4s}
+@media(prefers-reduced-motion:reduce){h1.motto span.w1,h1.motto span.w2,h1.motto span.w3{animation:none;filter:none;transform:none}}
 .tag{font-size:clamp(1.15rem,2vw,1.5rem);font-weight:500;margin-top:1.6rem;letter-spacing:-.01em;max-width:30ch}
 .cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
 .art{width:100%;max-width:560px;justify-self:end}
@@ -368,6 +381,7 @@ footer .brandf svg{width:34px}
       <a href="#announcements">Announcements</a>
       <a href="#achievements">Achievements</a>
       <a href="#events">Events</a>
+      <a href="/admin/" class="nav-admin">Admin Portal</a>
       <a href="#apply" class="nav-cta">Apply Now</a>
     </nav>
     <button class="iconbtn" id="theme" type="button" aria-label="Switch colour theme">
@@ -386,6 +400,7 @@ footer .brandf svg{width:34px}
     <a href="#announcements">Announcements</a>
     <a href="#achievements">Achievements</a>
     <a href="#events">Events</a>
+    <a href="/admin/">Admin Portal</a>
     <a href="#apply">Apply Now</a>
   </div></div>
 </header>
