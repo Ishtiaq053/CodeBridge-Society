@@ -51,8 +51,17 @@
       ...(options.body ? { body: JSON.stringify(options.body) } : {})
     });
     var result = await response.json().catch(function () { return {}; });
-    if (!response.ok) throw new Error(result.message || 'Dashboard request failed.');
+    if (!response.ok) {
+      var error = new Error(result.message || 'Dashboard request failed.');
+      error.status = response.status;
+      throw error;
+    }
     return result;
+  }
+  function accessErrorMessage(error) {
+    if (error.status === 401) return 'Supabase accepted the sign-in, but this account is not assigned the CodeBridge admin role. Set app_metadata.role to admin for this user, then sign in again.';
+    if (error.status === 503) return 'The admin service could not verify access. Check the Supabase server variables in Netlify and confirm the Netlify Functions are deployed.';
+    return 'The admin endpoint could not be reached. Check the Netlify Functions deployment and the /api/admin route.';
   }
   function setView(isLoggedIn) {
     loginPanel.classList.toggle('hidden', isLoggedIn);
@@ -176,7 +185,11 @@
     try {
       await request('applications');
       setView(true); await render();
-    } catch (_) { setView(false); }
+    } catch (error) {
+      setView(false);
+      if (error.status === 401 && supa) await supa.auth.signOut();
+      message(loginNotice, accessErrorMessage(error), true);
+    }
   }
   if (!config.supabaseUrl || !config.supabaseAnonKey || !window.supabase) {
     message(loginNotice, 'Admin sign-in is not configured yet. Complete the Supabase setup in the deployment guide.', true);
@@ -188,10 +201,10 @@
     event.preventDefault();
     if (!supa) return;
     message(loginNotice, 'Signing in...');
-    const result = await supa.auth.signInWithPassword({ email: document.getElementById('loginEmail').value, password: document.getElementById('loginPassword').value });
+    const result = await supa.auth.signInWithPassword({ email: document.getElementById('loginEmail').value.trim(), password: document.getElementById('loginPassword').value });
     if (result.error) { message(loginNotice, 'Sign-in failed. Check your email and password.', true); return; }
     try { await request('applications'); setView(true); message(notice, 'Signed in.'); await render(); }
-    catch (_) { await supa.auth.signOut(); message(loginNotice, 'This account does not have CodeBridge administrator access.', true); }
+    catch (error) { await supa.auth.signOut(); message(loginNotice, accessErrorMessage(error), true); }
   });
   signOut.addEventListener('click', async function () { if (supa) await supa.auth.signOut(); setView(false); workspace.replaceChildren(); });
 })();
