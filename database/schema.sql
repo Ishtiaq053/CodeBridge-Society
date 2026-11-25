@@ -12,7 +12,6 @@ create table if not exists public.applications (
   suitability text not null check (length(suitability) between 1 and 5000),
   leadership text not null check (length(leadership) between 1 and 5000),
   status text not null default 'new' check (status in ('new','reviewing','accepted','declined')),
-  notification_sent boolean not null default false,
   created_at timestamptz not null default now()
 );
 

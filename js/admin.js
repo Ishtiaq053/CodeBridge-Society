@@ -160,7 +160,7 @@
       details.appendChild(summary);
       var table = document.createElement('table'); table.innerHTML = '<tbody></tbody>';
       var tbody = table.querySelector('tbody');
-      [['Email',item.email],['Class / grade',item.class_grade],['WhatsApp',item.whatsapp],['Area of interest',item.interest],['Skills and experience',item.suitability],['Reason for applying',item.leadership],['Email notification',item.notification_sent ? 'Sent' : 'Not sent — check email configuration']].forEach(function (pair) {
+      [['Email',item.email],['Class / grade',item.class_grade],['WhatsApp',item.whatsapp],['Area of interest',item.interest],['Skills and experience',item.suitability],['Reason for applying',item.leadership]].forEach(function (pair) {
         var tr = document.createElement('tr'); tr.append(node('th', pair[0]), node('td', pair[1] || '')); tbody.appendChild(tr);
       });
       details.appendChild(table);

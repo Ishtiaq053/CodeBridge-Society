@@ -45,7 +45,3 @@ export function wordCount(value) {
 export function safeText(value, max) {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= max;
 }
-
-export function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-}

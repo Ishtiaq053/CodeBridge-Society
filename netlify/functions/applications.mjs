@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { database, env, readJson, reply, safeText, wordCount, escapeHtml } from './_shared.mjs';
+import { database, env, readJson, reply, safeText, wordCount } from './_shared.mjs';
 
 const interests = new Set(['Computer Science', 'Accounting', 'Economics', 'Business', 'Finance']);
 
@@ -41,23 +41,7 @@ export const handler = async event => {
     const saved = rows?.[0];
     if (!saved) throw new Error('Application could not be saved.');
 
-    const { OWNER_EMAIL, RESEND_API_KEY, RESEND_FROM_EMAIL } = process.env;
-    if (!OWNER_EMAIL || !RESEND_API_KEY || !RESEND_FROM_EMAIL) {
-      return reply(202, { ok: true, name: fullName, notificationSent: false, message: 'Application saved. Owner email notification is not configured yet.' });
-    }
-
-    const html = `<h2>New CodeBridge application</h2><p><b>Name:</b> ${escapeHtml(fullName)}</p><p><b>Email:</b> ${escapeHtml(email)}</p><p><b>Class/grade:</b> ${escapeHtml(classGrade)}</p><p><b>Area:</b> ${escapeHtml(interest)}</p><p><b>WhatsApp:</b> ${escapeHtml(whatsapp)}</p><h3>Skills and experience</h3><p>${escapeHtml(suitability).replace(/\n/g, '<br>')}</p><h3>Why they want to join</h3><p>${escapeHtml(leadership).replace(/\n/g, '<br>')}</p><p>Submission ID: ${saved.id}</p>`;
-    const mail = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: RESEND_FROM_EMAIL, to: [OWNER_EMAIL], reply_to: email, subject: `CodeBridge application: ${fullName}`, html }),
-    });
-    if (!mail.ok) {
-      await database(`applications?id=eq.${saved.id}`, { method: 'PATCH', body: { notification_sent: false } });
-      return reply(202, { ok: true, name: fullName, notificationSent: false, message: 'Application saved. Email notification could not be sent; the administrator can review it in the dashboard.' });
-    }
-    await database(`applications?id=eq.${saved.id}`, { method: 'PATCH', body: { notification_sent: true } });
-    return reply(200, { ok: true, name: fullName, notificationSent: true });
+    return reply(201, { ok: true, name: fullName });
   } catch (error) {
     console.error('Application submission failed:', error.message);
     return reply(503, { message: 'The application service is temporarily unavailable. Please try again shortly.' });

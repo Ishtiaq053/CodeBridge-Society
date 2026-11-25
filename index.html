@@ -913,7 +913,7 @@ footer .brandf svg{width:34px}
       var response=await fetch('/api/applications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
       var result=await response.json();
       if(!response.ok) throw new Error(result.message||'We could not submit your application. Please try again.');
-      st.className='app-status show'; st.textContent=result.notificationSent===false ? 'Your application has been saved, but the owner email notification is not configured or failed. Please contact CodeBridge to confirm receipt.' : 'Thank you, '+String(result.name||'applicant')+'! Your application has been received.';
+      st.className='app-status show'; st.textContent='Thank you, '+String(result.name||'applicant')+'! Your application has been submitted and is available to CodeBridge administrators.';
       form.reset(); document.getElementById('wc5').lastElementChild.textContent='0 / 300 words'; document.getElementById('wc6').lastElementChild.textContent='0 / 300 words';
     } catch(error) { st.className='app-status show error'; st.textContent=error.message||'Submission failed. Please try again later.'; }
     finally { button.disabled=false; button.textContent='Submit Application'; }
