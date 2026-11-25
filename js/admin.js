@@ -148,6 +148,11 @@
     var panel = node('section', null, 'panel application');
     panel.append(node('h2', 'Applications'), node('p', 'Private application details are visible only to administrators.', 'muted'));
     var rows = items.applications || [];
+    var toolbar = node('div', null, 'toolbar');
+    toolbar.style.cssText = 'justify-content:space-between;margin:18px 0';
+    toolbar.appendChild(node('span', rows.length + (rows.length === 1 ? ' application received' : ' applications received'), 'muted'));
+    toolbar.appendChild(button('Refresh applications', 'secondary', function () { render(); }));
+    panel.appendChild(toolbar);
     if (!rows.length) panel.appendChild(node('p', 'No applications have been submitted.', 'empty'));
     rows.forEach(function (item) {
       var details = document.createElement('details');
