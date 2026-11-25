@@ -4,10 +4,16 @@ export function reply(statusCode, body) {
   return { statusCode, headers, body: JSON.stringify(body) };
 }
 
+export function supabaseUrl() {
+  const url = process.env.SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL;
+  if (!url) throw new Error('Server configuration is incomplete.');
+  return url.replace(/\/$/u, '');
+}
+
 export function env() {
-  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error('Server configuration is incomplete.');
-  return { url: SUPABASE_URL.replace(/\/$/, ''), key: SUPABASE_SERVICE_ROLE_KEY };
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error('Server configuration is incomplete.');
+  return { url: supabaseUrl(), key };
 }
 
 export async function database(path, { method = 'GET', body, prefer } = {}) {
@@ -16,7 +22,7 @@ export async function database(path, { method = 'GET', body, prefer } = {}) {
     method,
     headers: {
       apikey: key,
-      authorization: `Bearer ${key}`,
+      ...(key.startsWith('sb_secret_') ? {} : { authorization: `Bearer ${key}` }),
       'content-type': 'application/json',
       ...(prefer ? { prefer } : {}),
     },

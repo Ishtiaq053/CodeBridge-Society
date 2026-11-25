@@ -60,7 +60,7 @@
   }
   function accessErrorMessage(error) {
     if (error.status === 401) return 'Supabase accepted the sign-in, but this account is not assigned the CodeBridge admin role. Set app_metadata.role to admin for this user, then sign in again.';
-    if (error.status === 503) return 'The admin service could not verify access. Check the Supabase server variables in Netlify and confirm the Netlify Functions are deployed.';
+    if (error.status === 503) return 'Admin backend setup is incomplete. In Netlify, make the public Supabase URL and key available to Functions, add SUPABASE_SECRET_KEY, then redeploy.';
     return 'The admin endpoint could not be reached. Check the Netlify Functions deployment and the /api/admin route.';
   }
   function setView(isLoggedIn) {

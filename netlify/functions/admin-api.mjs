@@ -1,4 +1,4 @@
-import { database, env, readJson, reply, safeText } from './_shared.mjs';
+import { database, readJson, reply, safeText, supabaseUrl } from './_shared.mjs';
 
 const resources = {
   announcements: { fields: ['title', 'body', 'published_on', 'published'] },
@@ -11,8 +11,8 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 async function authorize(event) {
   const authorization = event.headers?.authorization || event.headers?.Authorization || '';
   const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
-  const { url } = env();
-  const anon = process.env.SUPABASE_ANON_KEY;
+  const url = supabaseUrl();
+  const anon = process.env.SUPABASE_ANON_KEY || process.env.PUBLIC_SUPABASE_ANON_KEY;
   if (!token || !anon) return false;
   const response = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, authorization: `Bearer ${token}` } });
   if (!response.ok) return false;

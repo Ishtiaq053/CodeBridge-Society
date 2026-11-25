@@ -12,20 +12,21 @@ This is a separate CodeBridge site. Do not point its deploy at the Smart School 
 
 ## Netlify settings
 
-`netlify.toml` already configures the build, publish directory, function source, routes, and security headers. Set these site environment variables in Netlify before the first deployment:
+`netlify.toml` already configures the build, publish directory, function source, routes, and security headers. Set the public Supabase URL and publishable key to both **Builds** and **Functions** scopes. Then add one server-only Supabase secret key in Netlify before deploying:
 
 | Variable | Purpose | Browser visible? |
 | --- | --- | --- |
-| `PUBLIC_SUPABASE_URL` | Supabase URL embedded in the admin page at build time | Yes |
-| `PUBLIC_SUPABASE_ANON_KEY` | Supabase public/anonymous key for Auth sign-in | Yes |
-| `SUPABASE_URL` | Function database and Auth endpoint | No |
-| `SUPABASE_ANON_KEY` | Function verifies the administrator session | No |
-| `SUPABASE_SERVICE_ROLE_KEY` | Function-only database access | **Never expose** |
+| `PUBLIC_SUPABASE_URL` | Supabase URL for the site and Functions | Yes |
+| `PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable key for the site and Functions | Yes |
+| `SUPABASE_SECRET_KEY` | Recommended server-only key for Function database access | **Never expose** |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional legacy alternative to `SUPABASE_SECRET_KEY` | **Never expose** |
+| `SUPABASE_URL` | Optional Function-only URL override; otherwise the public URL is reused | No |
+| `SUPABASE_ANON_KEY` | Optional Function-only key override; otherwise the public key is reused | No |
 | `OWNER_EMAIL` | Address receiving application notices | No |
 | `RESEND_API_KEY` | Resend email API credential | **Never expose** |
 | `RESEND_FROM_EMAIL` | Verified Resend sender, such as `CodeBridge <apply@your-domain.org>` | No |
 
-Set variables for both production and deploy previews only when those environments are intended to reach their own approved database. Never put the service-role key or Resend API key in `js/config.js`, HTML, Git, or a public build variable.
+Set variables for both production and deploy previews only when those environments are intended to reach their own approved database. Never put the secret/service-role key or Resend API key in `js/config.js`, HTML, Git, or a public build variable.
 
 ## Deploy
 
