@@ -1,0 +1,9 @@
+{
+  "name": "codebridge-society-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CodeBridge society website and Netlify functions",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}
