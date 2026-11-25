@@ -10,6 +10,7 @@
   var supa;
   var current = 'applications';
   var editing = null;
+  var applicationFilter = 'all';
   var items = {};
   var sections = [
     ['applications', 'Applications'], ['announcements', 'Announcements'], ['achievements', 'Achievements'], ['projects', 'Projects'], ['members', 'Core members']
@@ -148,15 +149,35 @@
     var panel = node('section', null, 'panel application');
     panel.append(node('h2', 'Applications'), node('p', 'Private application details are visible only to administrators.', 'muted'));
     var rows = items.applications || [];
+    var statusOptions = [['all', 'All'], ['new', 'New'], ['reviewing', 'Reviewing'], ['accepted', 'Accepted'], ['declined', 'Declined']];
+    var statusLabels = { new: 'New', reviewing: 'Reviewing', accepted: 'Accepted', declined: 'Declined' };
+    var visibleRows = applicationFilter === 'all' ? rows : rows.filter(function (item) { return (item.status || 'new') === applicationFilter; });
+    var filters = node('div', null, 'application-filters');
+    filters.setAttribute('role', 'group');
+    filters.setAttribute('aria-label', 'Filter applications by review status');
+    filters.setAttribute('aria-live', 'polite');
+    statusOptions.forEach(function (option) {
+      var count = option[0] === 'all' ? rows.length : rows.filter(function (item) { return (item.status || 'new') === option[0]; }).length;
+      var filterButton = button(option[1] + ' (' + count + ')', 'application-filter', function () {
+        applicationFilter = option[0];
+        renderApplications();
+      });
+      filterButton.setAttribute('aria-pressed', String(applicationFilter === option[0]));
+      filters.appendChild(filterButton);
+    });
+    panel.appendChild(filters);
     var toolbar = node('div', null, 'toolbar');
     toolbar.style.cssText = 'justify-content:space-between;margin:18px 0';
-    toolbar.appendChild(node('span', rows.length + (rows.length === 1 ? ' application received' : ' applications received'), 'muted'));
+    toolbar.appendChild(node('span', visibleRows.length + ' shown · ' + rows.length + ' total', 'muted'));
     toolbar.appendChild(button('Refresh applications', 'secondary', function () { render(); }));
     panel.appendChild(toolbar);
-    if (!rows.length) panel.appendChild(node('p', 'No applications have been submitted.', 'empty'));
-    rows.forEach(function (item) {
+    if (!rows.length) panel.appendChild(node('p', 'No applications have been submitted yet.', 'empty'));
+    else if (!visibleRows.length) panel.appendChild(node('p', 'No applications match this status.', 'empty'));
+    visibleRows.forEach(function (item) {
+      var status = item.status || 'new';
       var details = document.createElement('details');
       var summary = node('summary', item.full_name + ' · ' + item.interest + ' · ' + new Date(item.created_at).toLocaleString());
+      summary.appendChild(node('span', statusLabels[status] || statusLabels.new, 'applicant-status'));
       details.appendChild(summary);
       var table = document.createElement('table'); table.innerHTML = '<tbody></tbody>';
       var tbody = table.querySelector('tbody');
@@ -166,14 +187,14 @@
       details.appendChild(table);
       var controls = node('div', null, 'toolbar'); controls.style.marginTop = '12px';
       var select = document.createElement('select'); select.setAttribute('aria-label', 'Application review status');
-      [['new','New'],['reviewing','Reviewing'],['accepted','Accepted'],['declined','Declined']].forEach(function (option) { var opt = node('option', option[1]); opt.value = option[0]; opt.selected = item.status === option[0]; select.appendChild(opt); });
+      statusOptions.slice(1).forEach(function (option) { var opt = node('option', option[1]); opt.value = option[0]; opt.selected = status === option[0]; select.appendChild(opt); });
       var save = button('Update status', '', async function () {
         save.disabled = true;
-        try { await request('applications', { method: 'PATCH', id: item.id, body: { status: select.value } }); item.status = select.value; summary.appendChild(node('span', ' · ' + select.options[select.selectedIndex].text, 'status')); message(notice, 'Application status updated.'); }
+        try { await request('applications', { method: 'PATCH', id: item.id, body: { status: select.value } }); await render(); message(notice, 'Application status updated to ' + statusLabels[select.value] + '.'); }
         catch (error) { message(notice, error.message, true); }
         finally { save.disabled = false; }
       });
-      controls.append(node('span', 'Status: ' + item.status, 'status'), select, save); details.appendChild(controls); panel.appendChild(details);
+      controls.append(node('span', 'Status: ' + (statusLabels[status] || statusLabels.new), 'status'), select, save); details.appendChild(controls); panel.appendChild(details);
     });
     workspace.replaceChildren(panel);
   }

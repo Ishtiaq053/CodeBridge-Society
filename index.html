@@ -291,6 +291,25 @@ pre.code{margin:0;background:var(--code-bg);color:var(--code-fg);padding:1.2rem;
 .mcard-body,.pcard-body,.ecard-body{padding:1.3rem;flex:1;display:flex;flex-direction:column}
 .mcard h3,.pcard h3,.ecard h3{font-size:1.25rem;font-weight:800}
 .mcard p,.pcard p,.ecard p{color:var(--muted);font-size:.93rem;margin-top:.5rem;flex:1}
+.mcard,.pcard,.ecard{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.mcard:hover,.pcard:hover,.ecard:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:0 12px 28px color-mix(in srgb,var(--ink) 9%,transparent)}
+.carousel-controls{display:flex;justify-content:flex-end;align-items:center;gap:.55rem;margin:1.2rem 0 -.8rem}
+.carousel-controls[hidden]{display:none}
+.carousel-button{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.carousel-button:hover:not(:disabled){background:var(--teal-soft);border-color:var(--teal);transform:translateY(-1px)}
+.carousel-button:disabled{opacity:.42;cursor:not-allowed}
+.carousel-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.carousel-position{min-width:4.5rem;text-align:center;font:500 .78rem var(--mono);color:var(--muted)}
+.carousel-track.is-carousel{display:flex;gap:1.2rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:thin;overscroll-behavior-x:contain;padding:.2rem .1rem .85rem}
+.carousel-track.is-carousel>article{flex:0 0 calc((100% - 2.4rem)/3);min-width:0;scroll-snap-align:start}
+@media(max-width:920px){.carousel-track.is-carousel>article{flex-basis:calc((100% - 1.2rem)/2)}}
+@media(max-width:600px){.carousel-track.is-carousel>article{flex-basis:min(86%,360px)}}
+.carousel-track.is-carousel.carousel-few>article{flex-basis:calc((100% - 1.2rem)/2)}
+@media(max-width:600px){.carousel-track.is-carousel.carousel-few>article{flex-basis:min(86%,360px)}}
+.motion-reveal{opacity:0;transform:translateY(14px);transition:opacity .42s ease var(--reveal-delay,0ms),transform .42s ease var(--reveal-delay,0ms)}
+.motion-reveal.is-visible{opacity:1;transform:translateY(0)}
+.content-error{color:var(--bad);font-style:normal}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mcard,.pcard,.ecard{transition:none}.mcard:hover,.pcard:hover,.ecard:hover{transform:none;box-shadow:none}.carousel-track.is-carousel{scroll-behavior:auto}.motion-reveal{opacity:1;transform:none;transition:none}}
 
 /* Application Section */
 .final{background:var(--ink);color:var(--bg);position:relative;overflow:hidden}
@@ -614,7 +633,12 @@ footer .brandf svg{width:34px}
         <p class="lede">Meet the students leading CodeBridge and helping members turn ideas into practical work.</p>
       </div>
     </div>
-    <div class="member-grid" id="memberGrid">
+    <div class="carousel-controls" id="memberCarouselControls" hidden>
+      <span class="carousel-position" id="memberCarouselPosition" aria-live="polite"></span>
+      <button class="carousel-button" type="button" data-carousel-prev="memberGrid" aria-label="Previous core members"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="carousel-button" type="button" data-carousel-next="memberGrid" aria-label="Next core members"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="member-grid carousel-track" id="memberGrid" role="region" aria-roledescription="carousel" aria-label="CodeBridge core members" tabindex="0">
       <p style="color:var(--muted);font-style:italic;margin-top:1.5rem">No core members added yet.</p>
     </div>
   </div>
@@ -630,7 +654,12 @@ footer .brandf svg{width:34px}
         <p class="lede">Tools, applications, models, and systems built by students associated with CodeBridge.</p>
       </div>
     </div>
-    <div class="proj-grid" id="projGrid">
+    <div class="carousel-controls" id="projectCarouselControls" hidden>
+      <span class="carousel-position" id="projectCarouselPosition" aria-live="polite"></span>
+      <button class="carousel-button" type="button" data-carousel-prev="projGrid" aria-label="Previous projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="carousel-button" type="button" data-carousel-next="projGrid" aria-label="Next projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="proj-grid carousel-track" id="projGrid" role="region" aria-roledescription="carousel" aria-label="Completed member projects" tabindex="0">
       <p style="color:var(--muted);font-style:italic;margin-top:1.5rem">No projects uploaded yet.</p>
     </div>
   </div>
@@ -638,10 +667,24 @@ footer .brandf svg{width:34px}
 
 <!-- Section 9: Events & Seminars Tab -->
 <section id="announcements" style="background:var(--surface);border-block:1px solid var(--line)">
-  <div class="wrap"><div class="sec-bar"><div><div class="eyebrow">From the society</div><h2 class="h2">Announcements</h2><p class="lede">News, opportunities, and updates from CodeBridge.</p></div></div><div class="event-grid" id="announcementGrid"><p class="content-empty">Announcements will appear here.</p></div></div>
+  <div class="wrap"><div class="sec-bar"><div><div class="eyebrow">From the society</div><h2 class="h2">Announcements</h2><p class="lede">News, opportunities, and updates from CodeBridge.</p></div></div>
+    <div class="carousel-controls" id="announcementCarouselControls" hidden>
+      <span class="carousel-position" id="announcementCarouselPosition" aria-live="polite"></span>
+      <button class="carousel-button" type="button" data-carousel-prev="announcementGrid" aria-label="Previous announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="carousel-button" type="button" data-carousel-next="announcementGrid" aria-label="Next announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="event-grid carousel-track" id="announcementGrid" role="region" aria-roledescription="carousel" aria-label="CodeBridge announcements" tabindex="0"><p class="content-empty">Announcements will appear here.</p></div>
+  </div>
 </section>
 <section id="achievements">
-  <div class="wrap"><div class="sec-bar"><div><div class="eyebrow">What we have accomplished</div><h2 class="h2">Achievements</h2><p class="lede">Milestones and recognition earned by CodeBridge and its members.</p></div></div><div class="event-grid" id="achievementGrid"><p class="content-empty">Achievements will appear here.</p></div></div>
+  <div class="wrap"><div class="sec-bar"><div><div class="eyebrow">What we have accomplished</div><h2 class="h2">Achievements</h2><p class="lede">Milestones and recognition earned by CodeBridge and its members.</p></div></div>
+    <div class="carousel-controls" id="achievementCarouselControls" hidden>
+      <span class="carousel-position" id="achievementCarouselPosition" aria-live="polite"></span>
+      <button class="carousel-button" type="button" data-carousel-prev="achievementGrid" aria-label="Previous achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="carousel-button" type="button" data-carousel-next="achievementGrid" aria-label="Next achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="event-grid carousel-track" id="achievementGrid" role="region" aria-roledescription="carousel" aria-label="CodeBridge achievements" tabindex="0"><p class="content-empty">Achievements will appear here.</p></div>
+  </div>
 </section>
 <section id="events" style="background:var(--surface);border-block:1px solid var(--line)">
   <div class="wrap">
@@ -739,6 +782,19 @@ footer .brandf svg{width:34px}
 
 <script>
 (function(){
+  var motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var revealObserver=!motionPreference.matches&&'IntersectionObserver' in window?new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}});
+  },{rootMargin:'0px 0px -6% 0px',threshold:.08}):null;
+  window.observeCodeBridgeMotion=function(root){
+    if(!revealObserver||motionPreference.matches||!root||!root.querySelectorAll)return;
+    root.querySelectorAll('.area,.prog article,.aud article,.member-grid article,.proj-grid article,.announcement-grid article,.achievement-grid article,.event-grid article').forEach(function(element,index){
+      if(element.classList.contains('motion-reveal'))return;
+      element.classList.add('motion-reveal');element.style.setProperty('--reveal-delay',Math.min(index%3,2)*70+'ms');revealObserver.observe(element);
+    });
+  };
+  window.observeCodeBridgeMotion(document);
+
   /* Theme & Mobile Nav */
   var root=document.documentElement;
   function setTheme(t){ if(t){root.setAttribute('data-theme',t)} else {root.removeAttribute('data-theme')} }

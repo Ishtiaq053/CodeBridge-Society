@@ -10,6 +10,15 @@
     #tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow:visible;border:0;margin:18px 0}
     #tabs .tab{min-width:0;min-height:46px;padding:10px 12px;border:1px solid #d8e0eb;border-radius:8px;white-space:normal;text-align:center;line-height:1.2}
     #tabs .tab[aria-selected=true]{border-color:#0a969a;background:#e7f5f4}
+    .application-filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+    .application-filter{padding:8px 12px;border:1px solid #d8e0eb;border-radius:999px;background:#f6f8fb;color:#45556c;transition:background .18s,border-color .18s,transform .18s}
+    .application-filter:hover{border-color:#0a969a;transform:translateY(-1px)}
+    .application-filter[aria-pressed=true]{border-color:#0a969a;background:#e7f5f4;color:#10213b;font-weight:800}
+    .application details summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+    .application details summary .applicant-status{padding:3px 9px;border-radius:999px;background:#e9f3fa;font-size:.8rem;font-weight:700;text-transform:capitalize}
+    .notice:not(.hidden){animation:notice-enter .2s ease-out}
+    @keyframes notice-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:reduce){.application-filter,.notice:not(.hidden){animation:none;transition:none}.application-filter:hover{transform:none}}
     @media(max-width:700px){.shell{padding:12px}.bar{align-items:center;gap:10px;padding:10px 0 14px}.brand{font-size:1.1rem;min-width:0}.bar-actions{flex-direction:row;align-items:center;gap:8px}.bar-actions .button{padding:9px 10px}.panel{padding:14px;margin:14px 0}#tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#tabs .tab:last-child{grid-column:1/-1;width:calc(50% - 4px);justify-self:center}.application details{padding:12px}.application details table{display:block;width:100%;max-width:100%;overflow-x:auto}.toolbar>*{max-width:100%}.notice{overflow-wrap:anywhere}}
   </style>
 </head>
