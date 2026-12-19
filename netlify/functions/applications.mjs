@@ -7,7 +7,10 @@ export const handler = async event => {
   if (event.httpMethod !== 'POST') return reply(405, { message: 'Method not allowed.' });
   let application;
   try { application = await readJson(event); }
-  catch (error) { return reply(400, { message: error.message }); }
+  catch (error) {
+    console.warn('Rejected malformed application request:', error.message);
+    return reply(400, { message: 'The application request is invalid.' });
+  }
 
   if (typeof application['bot-field'] === 'string' && application['bot-field'].trim()) {
     return reply(202, { ok: true, name: 'applicant' });

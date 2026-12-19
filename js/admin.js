@@ -60,9 +60,9 @@
     return result;
   }
   function accessErrorMessage(error) {
-    if (error.status === 401) return 'Supabase accepted the sign-in, but this account is not assigned the CodeBridge admin role. Set app_metadata.role to admin for this user, then sign in again.';
-    if (error.status === 503) return 'Admin backend setup is incomplete. In Netlify, make the public Supabase URL and key available to Functions, add SUPABASE_SECRET_KEY, then redeploy.';
-    return 'The admin endpoint could not be reached. Check the Netlify Functions deployment and the /api/admin route.';
+    if (error.status === 401) return 'This account is not authorized to access the administrator dashboard.';
+    if (error.status === 503) return 'The administrator service is temporarily unavailable. Please try again later.';
+    return 'The administrator service could not be reached. Please try again later.';
   }
   function setView(isLoggedIn) {
     loginPanel.classList.toggle('hidden', isLoggedIn);

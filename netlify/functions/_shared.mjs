@@ -1,4 +1,11 @@
-export const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+export const headers = {
+  'content-type': 'application/json; charset=utf-8',
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'cross-origin-resource-policy': 'same-origin',
+};
 
 export function reply(statusCode, body) {
   return { statusCode, headers, body: JSON.stringify(body) };

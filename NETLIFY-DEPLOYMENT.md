@@ -5,8 +5,9 @@ This is a separate CodeBridge site. Do not point its deploy at the Smart School 
 ## Required services
 
 1. Create a new Supabase project for CodeBridge and run `database/schema.sql` in its SQL editor.
-2. Create the administrator account in Supabase Authentication. Copy its user UUID, then run the commented `auth.users` update at the end of the schema with that UUID. This assigns the trusted `app_metadata.role = admin` claim.
-3. In Supabase Authentication URL configuration, set the final Netlify HTTPS URL as the Site URL. The dashboard uses email/password sign-in; disable public sign-ups if administrators will be created/invited by the owner.
+2. In **Supabase Dashboard → Authentication → Providers → Email**, disable public email sign-ups before publishing. This is the authoritative server-side control: it rejects direct calls to Supabase Auth as well as any future browser registration UI. Existing users can still sign in. Create future administrator accounts only through the protected Supabase dashboard or an approved administrator invitation workflow.
+3. Create the administrator account in Supabase Authentication. Copy its user UUID, then run the commented `auth.users` update at the end of the schema with that UUID. This assigns the trusted `app_metadata.role = admin` claim.
+4. In Supabase Authentication URL configuration, set the final Netlify HTTPS URL as the Site URL. The dashboard uses email/password sign-in; confirm that public email sign-ups remain disabled.
 4. Create a **new Netlify site** for CodeBridge. Connect this folder as its own Git repository, or link it with Netlify CLI.
 
 ## Netlify settings
@@ -37,5 +38,6 @@ After deployment, submit a test application and verify it appears in the admin d
 - Application submissions are validated and saved to Supabase for review in the admin dashboard. Email notifications are not used.
 - Each client IP is limited to five application submissions per day using a hashed IP. The raw IP is not stored.
 - Public content is read through a server function. Only published announcements are public. All dashboard writes and private application reads require a Supabase account whose server-verified `app_metadata.role` is `admin`.
+- The site does not implement a public registration route or registration form. Do not add one; the Supabase Auth sign-up setting above is required to block direct Auth API registration requests.
 - Content currently supports announcements, achievements, completed projects, and core members. Image uploads and event editing are not included.
 - The actual Netlify site cannot be published until an owner chooses/creates the Netlify site and provides access to its deployment account. This workspace has no Netlify site ID or authenticated Netlify CLI session configured.

@@ -332,6 +332,7 @@ pre.code{margin:0;background:var(--code-bg);color:var(--code-fg);padding:1.2rem;
 .radio-opt:hover{border-color:var(--teal)}
 .radio-opt input{accent-color:var(--teal);width:17px;height:17px}
 .wcount{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.76rem;color:var(--muted);margin-top:.35rem}
+.wcount.warning{color:var(--gold-text);font-weight:700}
 .wcount.over{color:var(--bad);font-weight:700}
 .app-status{margin-top:1.2rem;padding:1rem 1.2rem;border-radius:5px;background:var(--teal-soft);color:var(--teal-text);font-weight:600;display:none}
 .app-status.show{display:block}
@@ -710,8 +711,8 @@ footer .brandf svg{width:34px}
 
     <!-- WhatsApp and Instagram contact info -->
     <div class="contact-links">
-      <a href="https://wa.me/923437628937" target="_blank" rel="noopener" class="contact-pill">
-        💬 WhatsApp: 03437628937
+      <a href="https://wa.me/923123456789" target="_blank" rel="noopener" class="contact-pill">
+        💬 WhatsApp: 03123456789
       </a>
       <a href="https://instagram.com/codebridge._" target="_blank" rel="noopener" class="contact-pill">
         📸 Instagram: @codebridge._
@@ -750,14 +751,14 @@ footer .brandf svg{width:34px}
 
         <div class="app-q full">
           <label class="q-lbl" for="q5">5. What skills or experience would you bring to this area? (Up to 300 words) *</label>
-          <textarea id="q5" name="suitability" maxlength="5000" placeholder="Write your response here (maximum 300 words)..." required></textarea>
-          <div class="wcount" id="wc5"><span>Max 300 words</span><span>0 / 300 words</span></div>
+          <textarea id="q5" name="suitability" maxlength="5000" placeholder="Write your response here (maximum 300 words)..." aria-describedby="wc5" required></textarea>
+          <div class="wcount" id="wc5"><span class="word-limit-notice" aria-live="polite">Maximum 300 words</span><span>0 / 300 words</span></div>
         </div>
 
         <div class="app-q full">
           <label class="q-lbl" for="q6">6. Why would you like to join CodeBridge? Include relevant interests or leadership experience. (Up to 300 words) *</label>
-          <textarea id="q6" name="leadership" maxlength="5000" placeholder="Write your response here (maximum 300 words)..." required></textarea>
-          <div class="wcount" id="wc6"><span>Max 300 words</span><span>0 / 300 words</span></div>
+          <textarea id="q6" name="leadership" maxlength="5000" placeholder="Write your response here (maximum 300 words)..." aria-describedby="wc6" required></textarea>
+          <div class="wcount" id="wc6"><span class="word-limit-notice" aria-live="polite">Maximum 300 words</span><span>0 / 300 words</span></div>
         </div>
       </div>
 
@@ -780,7 +781,8 @@ footer .brandf svg{width:34px}
   </div>
 </footer>
 
-<script>
+<script type="module">
+import { countWords, limitWords } from '/js/word-limit.mjs';
 (function(){
   var motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
   var revealObserver=!motionPreference.matches&&'IntersectionObserver' in window?new IntersectionObserver(function(entries){
@@ -940,22 +942,28 @@ footer .brandf svg{width:34px}
   draw(); msg.innerHTML='Click a line to start.';
 
   /* Application Form with Word Limiters */
-  function countWords(str){
-    var trimmed = str.trim();
-    return trimmed ? trimmed.split(/\s+/).length : 0;
-  }
   function bindWordLimit(textareaId, counterId){
     var ta = document.getElementById(textareaId);
     var wc = document.getElementById(counterId);
+    var notice = wc.querySelector('.word-limit-notice');
+    function updateCounter(){
+      var words = countWords(ta.value);
+      wc.lastElementChild.textContent = words + ' / 300 words';
+      wc.classList.toggle('warning', words >= 270 && words < 300);
+      wc.classList.toggle('over', words >= 300);
+      notice.textContent = words >= 300 ? 'Word limit reached. Edit existing text to add more.' : words >= 270 ? 'Almost at the 300-word limit.' : 'Maximum 300 words';
+    }
     ta.addEventListener('input', function(){
-      var words = ta.value.trim() ? ta.value.trim().split(/\s+/) : [];
-      if (words.length > 300) {
-        ta.value = words.slice(0, 300).join(' ');
-        words = words.slice(0, 300);
+      var original = ta.value;
+      var limited = limitWords(original, 300);
+      if (limited !== original) {
+        var caret = Math.min(ta.selectionStart || limited.length, limited.length);
+        ta.value = limited;
+        ta.setSelectionRange(caret, caret);
       }
-      wc.lastElementChild.textContent = words.length + ' / 300 words';
-      wc.classList.toggle('over', words.length >= 300);
+      updateCounter();
     });
+    updateCounter();
   }
   bindWordLimit('q5', 'wc5');
   bindWordLimit('q6', 'wc6');

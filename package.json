@@ -4,6 +4,7 @@
   "private": true,
   "description": "CodeBridge society website and Netlify functions",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
   }
 }

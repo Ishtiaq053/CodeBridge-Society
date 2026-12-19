@@ -25,7 +25,7 @@ async function authorizationResponse(event) {
     return await authorize(event) ? null : reply(401, { message: 'Administrator sign-in is required.' });
   } catch (error) {
     console.error('Admin authorization service failed:', error.message);
-    return reply(503, { message: 'Administrator service is temporarily unavailable. Check the Supabase server configuration.' });
+    return reply(503, { message: 'Administrator service is temporarily unavailable.' });
   }
 }
 
@@ -107,7 +107,7 @@ export const handler = async event => {
     const serviceFailure = error.message === 'Server configuration is incomplete.' ||
       /^Database request failed \(/u.test(error.message) ||
       (error instanceof TypeError && /fetch failed/u.test(error.message));
-    if (serviceFailure) return reply(503, { message: 'Admin database service is temporarily unavailable. Check the Supabase server variables in Netlify.' });
+    if (serviceFailure) return reply(503, { message: 'Admin database service is temporarily unavailable.' });
     return reply(400, { message: 'The request could not be completed. Check the entered values.' });
   }
 };
