@@ -11,7 +11,7 @@ for (const line of localEnv.split(/\r?\n/u)) {
   const value = match[2].replace(/^(?:"([\s\S]*)"|'([\s\S]*)')$/u, (_, doubleQuoted, singleQuoted) => doubleQuoted ?? singleQuoted);
   process.env[match[1]] = value;
 }
-const assets = ['index.html', 'admin.html', 'js/admin.js', 'js/home.mjs', 'js/positions.mjs', 'js/public-content.js', 'js/word-limit.mjs'];
+const assets = ['index.html', 'admin.html', 'favicon.svg', 'og.png', 'css/site.css', 'css/admin.css', 'js/admin.js', 'js/home.mjs', 'js/positions.mjs', 'js/public-content.js', 'js/scene.mjs', 'js/theme.js', 'js/theme-menu.mjs', 'js/word-limit.mjs'];
 const url = process.env.PUBLIC_SUPABASE_URL || '';
 const anon = process.env.PUBLIC_SUPABASE_ANON_KEY || '';
 if (Boolean(url) !== Boolean(anon)) throw new Error('Set both PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY, or leave both empty.');

@@ -17,12 +17,14 @@ import { POSITIONS } from '/js/positions.mjs';
   var supa;
   var account = null;
   var accountsPage = 1;
-  var current = 'applications';
+  var current = 'overview';
+  var applicationSearch = '';
+  var noticeTimer = 0;
   var editing = null;
   var applicationFilter = 'all';
   var items = {};
   var sections = [
-    ['applications', 'Applications'], ['announcements', 'Announcements'], ['events', 'Events'], ['achievements', 'Achievements'], ['projects', 'Projects'], ['members', 'Core members'], ['accounts', 'Accounts & security']
+    ['overview', 'Overview'], ['applications', 'Applications'], ['announcements', 'Announcements'], ['events', 'Events'], ['achievements', 'Achievements'], ['projects', 'Projects'], ['members', 'Core members'], ['accounts', 'Accounts & security']
   ];
   // Each field: name, label, input type, required, extra settings.
   var schema = {
@@ -37,6 +39,10 @@ import { POSITIONS } from '/js/positions.mjs';
     target.textContent = text;
     target.classList.toggle('hidden', !text);
     target.classList.toggle('error', Boolean(isError));
+    if (target === notice) {
+      clearTimeout(noticeTimer);
+      if (text && !isError) noticeTimer = setTimeout(function () { message(notice, ''); }, 5000);
+    }
   }
   function node(tag, text, className) {
     var value = document.createElement(tag);
@@ -224,6 +230,72 @@ import { POSITIONS } from '/js/positions.mjs';
     if (!(items[resource] || []).length) list.appendChild(node('p', 'No items added yet.', 'empty'));
     panel.appendChild(list); workspace.replaceChildren(panel);
   }
+  function openTab(name) { current = name; editing = null; render(); }
+  function readableDate(value) { return new Date(value + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+  function renderOverview() {
+    var data = items.overview, applications = data.applications;
+    var waiting = applications.filter(function (item) { return (item.status || 'new') === 'new'; }).length;
+    var upcoming = data.events.filter(function (item) { return item.event_date >= today(); }).sort(function (a, b) { return a.event_date.localeCompare(b.event_date); });
+    var grid = node('div', null, 'overview');
+
+    var inbox = node('section', null, 'panel');
+    inbox.append(node('h2', 'Applications to review'), node('strong', String(waiting), 'big'), node('span', applications.length + ' received in total', 'muted'), node('br'));
+    inbox.append(button(waiting ? 'Review new applications' : 'See all applications', '', function () { applicationFilter = waiting ? 'new' : 'all'; openTab('applications'); }));
+
+    var next = node('section', null, 'panel');
+    next.append(node('h2', 'Next event'));
+    if (upcoming.length) next.append(node('strong', upcoming[0].title, 'item-text'), node('p', [readableDate(upcoming[0].event_date), upcoming[0].location, upcoming[0].published ? '' : 'hidden from site'].filter(Boolean).join(', '), 'muted'), button('Manage events', 'secondary', function () { openTab('events'); }));
+    else next.append(node('p', 'No upcoming events. Add one so students know what is next.', 'muted'), button('Add an event', '', function () { openTab('events'); }));
+
+    var areas = node('section', null, 'panel');
+    areas.append(node('h2', 'Applications by area'));
+    var totals = {};
+    applications.forEach(function (item) { totals[item.interest] = (totals[item.interest] || 0) + 1; });
+    var ranked = Object.keys(totals).sort(function (a, b) { return totals[b] - totals[a]; });
+    if (ranked.length) {
+      var bars = node('dl', null, 'bars');
+      ranked.forEach(function (name) {
+        var track = node('dd', null, 'track'), bar = node('i'); bar.style.width = totals[name] / totals[ranked[0]] * 100 + '%';
+        track.setAttribute('aria-hidden', 'true'); track.title = name + ': ' + totals[name] + ' of ' + applications.length; track.append(bar);
+        bars.append(node('dt', name), track, node('dd', String(totals[name]), 'value'));
+      });
+      areas.append(bars);
+    } else areas.append(node('p', 'This fills in when the first application arrives.', 'muted'));
+
+    var content = node('section', null, 'panel');
+    content.append(node('h2', 'On the site'));
+    var counts = node('div', null, 'counts');
+    ['announcements', 'events', 'achievements', 'projects', 'members'].forEach(function (name) {
+      var row = node('button', schema[name].title); row.type = 'button';
+      row.append(node('strong', String(data[name].filter(function (item) { return item.published !== false; }).length)));
+      row.addEventListener('click', function () { openTab(name); });
+      counts.append(row);
+    });
+    content.append(counts);
+    grid.append(inbox, next, areas, content);
+    workspace.replaceChildren(grid);
+  }
+  async function loadOverview() {
+    var names = ['applications', 'announcements', 'events', 'achievements', 'projects', 'members'];
+    var results = await Promise.all(names.map(function (name) { return request(name); }));
+    return Object.fromEntries(names.map(function (name, index) { return [name, results[index]]; }));
+  }
+  // A leading =, +, - or @ would run as a formula when a spreadsheet opens the file.
+  function csvCell(value) {
+    var text = String(value == null ? '' : value);
+    if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  function downloadApplications(rows) {
+    var columns = [['Submitted', 'created_at'], ['Status', 'status'], ['Name', 'full_name'], ['Email', 'email'], ['Class', 'class_grade'], ['WhatsApp', 'whatsapp'], ['Area', 'interest'], ['Skills and experience', 'suitability'], ['Reason for applying', 'leadership']];
+    var lines = [columns.map(function (column) { return csvCell(column[0]); })].concat(rows.map(function (row) { return columns.map(function (column) { return csvCell(row[column[1]]); }); }));
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(function (line) { return line.join(','); }).join('\r\n')], { type: 'text/csv' }));
+    link.download = 'codebridge-applications-' + today() + '.csv';
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+    message(notice, rows.length + ' application(s) downloaded. The file holds private details, so store it safely.');
+  }
   async function renderApplications() {
     var panel = node('section', null, 'panel application');
     panel.append(node('h2', 'Applications'), node('p', 'Private application details are visible only to administrators.', 'muted'));
@@ -247,7 +319,23 @@ import { POSITIONS } from '/js/positions.mjs';
     panel.appendChild(filters);
     var toolbar = node('div', null, 'toolbar');
     toolbar.style.cssText = 'justify-content:space-between;margin:18px 0';
-    toolbar.appendChild(node('span', visibleRows.length + ' shown · ' + rows.length + ' total', 'muted'));
+    var shown = node('span', '', 'muted'); shown.setAttribute('role', 'status');
+    var search = node('input', null, 'search'); search.type = 'search'; search.placeholder = 'Search name, email, class or answers'; search.setAttribute('aria-label', 'Search applications'); search.value = applicationSearch;
+    var cards = [], noMatch = node('p', 'No applications match this search.', 'empty hidden');
+    function matching() {
+      var wanted = applicationSearch.trim().toLowerCase();
+      return visibleRows.filter(function (item) { return !wanted || [item.full_name, item.email, item.class_grade, item.whatsapp, item.interest, item.suitability, item.leadership].join(' ').toLowerCase().includes(wanted); });
+    }
+    function applySearch() {
+      var found = matching();
+      cards.forEach(function (card) { card.element.classList.toggle('hidden', !found.includes(card.item)); });
+      noMatch.classList.toggle('hidden', Boolean(found.length) || !visibleRows.length);
+      shown.textContent = found.length + ' shown of ' + rows.length;
+      download.disabled = !found.length;
+    }
+    search.addEventListener('input', function () { applicationSearch = search.value; applySearch(); });
+    var download = button('Download CSV', 'secondary', function () { downloadApplications(matching()); });
+    toolbar.append(search, shown, download);
     toolbar.appendChild(button('Refresh applications', 'secondary', function () { render(); }));
     panel.appendChild(toolbar);
     if (!rows.length) panel.appendChild(node('p', 'No applications have been submitted yet.', 'empty'));
@@ -273,8 +361,9 @@ import { POSITIONS } from '/js/positions.mjs';
         catch (error) { message(notice, error.message, true); }
         finally { save.disabled = false; }
       });
-      controls.append(node('span', 'Status: ' + (statusLabels[status] || statusLabels.new), 'status'), select, save); details.appendChild(controls); panel.appendChild(details);
+      controls.append(node('span', 'Status: ' + (statusLabels[status] || statusLabels.new), 'status'), select, save); details.appendChild(controls); panel.appendChild(details); cards.push({ item: item, element: details });
     });
+    panel.appendChild(noMatch); applySearch();
     workspace.replaceChildren(panel);
   }
   function accountDate(value) { return value ? new Date(value).toLocaleString() : 'never'; }
@@ -377,16 +466,16 @@ import { POSITIONS } from '/js/positions.mjs';
     var resource = current;
     renderTabs();
     try {
-      var result = await request(resource, resource === 'accounts' ? { page: accountsPage } : {});
+      var result = resource === 'overview' ? await loadOverview() : await request(resource, resource === 'accounts' ? { page: accountsPage } : {});
       if (resource !== current) return; // Another tab was opened while this one loaded.
       items[resource] = result;
-      if (resource === 'applications') await renderApplications(); else if (resource === 'accounts') renderAccounts(); else await renderContent(resource);
+      if (resource === 'overview') renderOverview(); else if (resource === 'applications') await renderApplications(); else if (resource === 'accounts') renderAccounts(); else await renderContent(resource);
     } catch (error) { message(notice, error.message, true); }
   }
   async function openDashboard() {
     try {
       account = await request('session');
-      message(loginNotice, ''); setView(true);
+      message(loginNotice, ''); message(notice, ''); setView(true);
       await Promise.all([render(), refreshSecurityAlert()]);
     } catch (error) {
       setView(false);
@@ -426,7 +515,7 @@ import { POSITIONS } from '/js/positions.mjs';
   });
   async function leave() {
     if (supa) await supa.auth.signOut();
-    account = null; items = {}; editing = null; current = 'applications'; accountsPage = 1;
+    account = null; items = {}; editing = null; current = 'overview'; applicationFilter = 'all'; applicationSearch = ''; accountsPage = 1;
     message(notice, ''); message(loginNotice, ''); securityAlert.replaceChildren(); securityAlert.classList.add('hidden');
     setView(false); workspace.replaceChildren();
   }

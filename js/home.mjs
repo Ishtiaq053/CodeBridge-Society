@@ -13,31 +13,40 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
   };
   window.observeCodeBridgeMotion(document);
 
-  /* Theme & Mobile Nav */
-  var root=document.documentElement;
-  function setTheme(t){ if(t){root.setAttribute('data-theme',t)} else {root.removeAttribute('data-theme')} }
-  try{ var s=localStorage.getItem('cb-theme'); if(s==='dark'||s==='light') setTheme(s); }catch(e){}
-  document.getElementById('theme').addEventListener('click',function(){
-    var dark = root.getAttribute('data-theme')==='dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
-    var n = dark?'light':'dark'; setTheme(n); try{localStorage.setItem('cb-theme',n)}catch(e){}
-  });
+  /* Mobile Nav */
   var burger=document.getElementById('burger'), mp=document.getElementById('mpanel');
   function closeMenu(){mp.classList.remove('open');burger.setAttribute('aria-expanded','false');burger.setAttribute('aria-label','Open menu')}
   burger.addEventListener('click',function(){var o=mp.classList.toggle('open');burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Close menu':'Open menu')});
   mp.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mp.classList.contains('open')){closeMenu();burger.focus()}});
 
+  /* Reading progress and current section */
+  var header=document.querySelector('.top'), progressFrame=0;
+  function showProgress(){progressFrame=0;var room=document.documentElement.scrollHeight-innerHeight;header.style.setProperty('--read',room>0?Math.min(1,scrollY/room).toFixed(4):0)}
+  addEventListener('scroll',function(){if(!progressFrame)progressFrame=requestAnimationFrame(showProgress)},{passive:true});
+  addEventListener('resize',showProgress,{passive:true}); showProgress();
+  var navLinks=document.querySelectorAll('.nav a[href^="#"]:not(.nav-cta)');
+  var sectionObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){navLinks.forEach(function(link){
+      if(link.hash!=='#'+entry.target.id)return;
+      if(entry.isIntersecting)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');
+    })});
+  },{rootMargin:'-40% 0px -55% 0px'});
+  navLinks.forEach(function(link){var target=document.querySelector(link.hash);if(target)sectionObserver.observe(target)});
+  var drawObserver=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('drawn');drawObserver.unobserve(entry.target)}})},{threshold:.35});
+  document.querySelectorAll('[data-draw]').forEach(function(element){drawObserver.observe(element)});
+
   /* Pipeline */
   function grade(m){ if(m>=80) return 'A'; if(m>=65) return 'B'; if(m>=50) return 'C'; return 'F'; }
   var flow=
    '<div class="flow">'+
-   '<div class="fn-node oval">Start</div><div class="arrow"></div>'+
-   '<div class="fn-node io"><span>Input marks</span></div><div class="arrow"></div>'+
-   '<div class="dec"><div class="d">marks ≥ 80 ?</div><div class="yes"><em>A</em></div></div><div class="arrow"></div>'+
-   '<div class="dec"><div class="d">marks ≥ 65 ?</div><div class="yes"><em>B</em></div></div><div class="arrow"></div>'+
-   '<div class="dec"><div class="d">marks ≥ 50 ?</div><div class="yes"><em>C</em></div></div><div class="nolab">No → F</div><div class="arrow"></div>'+
-   '<div class="fn-node io"><span>Output grade</span></div><div class="arrow"></div>'+
-   '<div class="fn-node oval">End</div></div>';
+   '<div class="fn-node oval" data-n="start">Start</div><div class="arrow"></div>'+
+   '<div class="fn-node io" data-n="input"><span>Input marks</span></div><div class="arrow"></div>'+
+   '<div class="dec"><div class="d" data-n="80">marks ≥ 80 ?</div><div class="yes"><em data-n="A">A</em></div></div><div class="arrow"></div>'+
+   '<div class="dec"><div class="d" data-n="65">marks ≥ 65 ?</div><div class="yes"><em data-n="B">B</em></div></div><div class="arrow"></div>'+
+   '<div class="dec"><div class="d" data-n="50">marks ≥ 50 ?</div><div class="yes"><em data-n="C">C</em></div></div><div class="nolab" data-n="F">No → F</div><div class="arrow"></div>'+
+   '<div class="fn-node io" data-n="output"><span>Output grade</span></div><div class="arrow"></div>'+
+   '<div class="fn-node oval" data-n="end">End</div></div>';
   var stages=[
    {k:'Problem',t:'Understand the problem',d:'A school wants to automatically calculate student grades. Design a system that receives marks and determines grades.',
     body:'<ol class="list"><li>Understand the problem.</li><li>Break it into smaller parts.</li><li>Design the logic.</li><li>Create an algorithm.</li><li>Write pseudocode.</li><li>Implement the solution.</li></ol>',
@@ -48,8 +57,8 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
    {k:'Algorithm',t:'Create an algorithm',d:'A numbered list of exact steps. Anyone could follow it, even without a computer.',
     body:'<ol class="list"><li>Receive the marks.</li><li>If the marks are 80 or more, the grade is A. Stop.</li><li>Otherwise, if 65 or more, the grade is B. Stop.</li><li>Otherwise, if 50 or more, the grade is C. Stop.</li><li>Otherwise, the grade is F.</li><li>Show the grade.</li></ol>',
     right:'<p style="margin-top:0">Order matters. The checks run from the highest boundary down, so a mark of 91 is caught by the first test and never reaches the others.</p>'},
-   {k:'Flowchart',t:'Draw the flowchart',d:'The same algorithm as a picture.',
-    body:'',right:flow},
+   {k:'Flowchart',t:'Draw the flowchart',d:'The same algorithm as a picture. Choose a mark and follow it through the decisions.',
+    body:'<div class="runner"><label for="fm">Marks <span id="fmv">72</span></label><input id="fm" type="range" min="0" max="100" value="72"><button class="tbtn" id="frun" type="button">Run the flowchart</button><span class="out" id="fout" aria-live="polite"></span></div>',right:flow},
    {k:'Pseudocode',t:'Write pseudocode',d:'Close to code, but not tied to any language.',
     body:'',right:'<pre class="code"><span class="kw">INPUT</span> marks\n<span class="kw">IF</span> marks &gt;= 80 <span class="kw">THEN</span>\n    grade ← <span class="st">"A"</span>\n<span class="kw">ELSE IF</span> marks &gt;= 65 <span class="kw">THEN</span>\n    grade ← <span class="st">"B"</span>\n<span class="kw">ELSE IF</span> marks &gt;= 50 <span class="kw">THEN</span>\n    grade ← <span class="st">"C"</span>\n<span class="kw">ELSE</span>\n    grade ← <span class="st">"F"</span>\n<span class="kw">ENDIF</span>\n<span class="kw">OUTPUT</span> grade</pre>'},
    {k:'Code',t:'Implement the solution',d:'Only now do we write Python. Every line already has a reason.',
@@ -65,6 +74,8 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
     panes.appendChild(p);
   });
   function go(i){
+    var entering=document.getElementById('pane'+i);
+    if(i!==cur){entering.style.setProperty('--from',i>cur?1:-1);entering.classList.remove('enter');void entering.offsetWidth;entering.classList.add('enter')}
     cur=i;
     stages.forEach(function(_,j){
       document.getElementById('tab'+j).setAttribute('aria-selected',j===i);
@@ -76,6 +87,29 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
   document.getElementById('prev').addEventListener('click',function(){if(cur>0)go(cur-1)});
   document.getElementById('next').addEventListener('click',function(){if(cur<stages.length-1)go(cur+1)});
   go(0);
+  tabs.addEventListener('keydown',function(e){
+    var to={ArrowRight:cur+1,ArrowLeft:cur-1,Home:0,End:stages.length-1}[e.key];
+    if(to===undefined)return;
+    e.preventDefault(); go((to+stages.length)%stages.length); document.getElementById('tab'+cur).focus();
+  });
+
+  /* Walk one mark through the flowchart */
+  var flowMark=document.getElementById('fm'), flowOut=document.getElementById('fout'), flowTimer=0;
+  var flowNodes={}; document.querySelectorAll('.flow [data-n]').forEach(function(n){flowNodes[n.dataset.n]=n});
+  function clearFlow(){clearTimeout(flowTimer);flowOut.textContent='';Object.keys(flowNodes).forEach(function(k){flowNodes[k].classList.remove('seen','now')})}
+  flowMark.addEventListener('input',function(){document.getElementById('fmv').textContent=flowMark.value;clearFlow()});
+  document.getElementById('frun').addEventListener('click',function(){
+    clearFlow();
+    var marks=+flowMark.value, result=grade(marks), route=['start','input','80'];
+    if(marks<80)route.push('65'); if(marks<65)route.push('50');
+    route.push(result,'output','end');
+    (function visit(i){
+      if(i>0){flowNodes[route[i-1]].classList.remove('now');flowNodes[route[i-1]].classList.add('seen')}
+      if(i===route.length){flowOut.textContent=marks+' marks gives grade '+result+'.';return}
+      flowNodes[route[i]].classList.add('now');
+      if(motionPreference.matches)visit(i+1);else flowTimer=setTimeout(function(){visit(i+1)},430);
+    })(0);
+  });
   var mi=document.getElementById('m'), mo=document.getElementById('mo');
   function run(){ var v=mi.value; if(v===''){mo.textContent='';return}
     var n=Number(v); if(!isFinite(n)||n<0||n>100){mo.textContent='Enter a number from 0 to 100';mo.style.color='var(--bad)';return}
@@ -91,8 +125,8 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
   g.innerHTML=gh;
   var dem=document.getElementById('dem'), sup=document.getElementById('sup');
   var base={p:(160-20)/4,q:160-2*((160-20)/4)};
-  function sim(){
-    var a=+dem.value,c=+sup.value, p=(a-c)/4, q=a-2*p;
+  function sim(a,c){
+    var p=(a-c)/4, q=a-2*p;
     var dl=document.getElementById('dl'), sl=document.getElementById('sl');
     dl.setAttribute('x1',sx(a));dl.setAttribute('y1',sy(0));dl.setAttribute('x2',sx(a-2*PMAX));dl.setAttribute('y2',sy(PMAX));
     sl.setAttribute('x1',sx(c));sl.setAttribute('y1',sy(0));sl.setAttribute('x2',sx(c+2*PMAX));sl.setAttribute('y2',sy(PMAX));
@@ -110,7 +144,20 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
     else msg='Compared with the start, price is '+(dp>0?'up Rs '+dp:dp<0?'down Rs '+Math.abs(dp):'unchanged')+' and quantity is '+(dq>0?'up '+dq:dq<0?'down '+Math.abs(dq):'unchanged')+' notebooks.';
     document.getElementById('say').textContent=msg;
   }
-  dem.addEventListener('input',sim); sup.addEventListener('input',sim); sim();
+  var simFrame=0;
+  function simFromSliders(){cancelAnimationFrame(simFrame);sim(+dem.value,+sup.value)}
+  dem.addEventListener('input',simFromSliders); sup.addEventListener('input',simFromSliders); simFromSliders();
+  document.getElementById('scenarios').addEventListener('click',function(e){
+    var choice=e.target.closest('button'); if(!choice)return;
+    var fromD=+dem.value, fromS=+sup.value, toD=+choice.dataset.dem, toS=+choice.dataset.sup, begun=performance.now();
+    cancelAnimationFrame(simFrame);
+    (function move(now){
+      var t=motionPreference.matches?1:Math.min(1,Math.max(0,(now-begun)/650)), k=1-Math.pow(1-t,3);
+      var a=fromD+(toD-fromD)*k, c=fromS+(toS-fromS)*k;
+      dem.value=a; sup.value=c; sim(a,c);
+      if(t<1)simFrame=requestAnimationFrame(move);
+    })(begun);
+  });
 
   /* Debugging Challenge */
   var code=[
@@ -184,6 +231,17 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
   bindWordLimit('q5', 'wc5');
   bindWordLimit('q6', 'wc6');
 
+  /* One plank is laid for each finished part of the form */
+  var appForm=document.getElementById('appForm'), planks=document.querySelectorAll('.planks i');
+  var parts=['email','fullName','classGrade','whatsapp','skillRole','suitability','leadership','consent'];
+  function layPlanks(){
+    var done=parts.filter(function(name){var field=appForm.elements[name];return field instanceof RadioNodeList?Boolean(field.value):field.checkValidity()&&(field.type!=='text'&&field.tagName!=='TEXTAREA'||field.value.trim()!=='')}).length;
+    planks.forEach(function(plank,i){plank.classList.toggle('on',i<done)});
+    var text=done===parts.length?'All 8 parts done. Ready to submit.':done+' of 8 parts done', label=document.getElementById('plankText');
+    if(label.textContent!==text)label.textContent=text;
+  }
+  appForm.addEventListener('input',layPlanks); appForm.addEventListener('change',layPlanks); layPlanks();
+
   document.getElementById('appForm').addEventListener('submit', async function(e){
     e.preventDefault();
     if (!this.reportValidity()) return;
@@ -194,7 +252,7 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
       var result=await response.json();
       if(!response.ok) throw new Error(result.message||'We could not submit your application. Please try again.');
       st.className='app-status show'; st.textContent='Thank you, '+String(result.name||'applicant')+'! Your application has been submitted and is available to CodeBridge administrators.';
-      form.reset(); document.getElementById('wc5').lastElementChild.textContent='0 / 300 words'; document.getElementById('wc6').lastElementChild.textContent='0 / 300 words';
+      form.reset(); layPlanks(); document.getElementById('wc5').lastElementChild.textContent='0 / 300 words'; document.getElementById('wc6').lastElementChild.textContent='0 / 300 words';
     } catch(error) { st.className='app-status show error'; st.textContent=error.message||'Submission failed. Please try again later.'; }
     finally { button.disabled=false; button.textContent='Submit Application'; }
   });

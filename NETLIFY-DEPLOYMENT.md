@@ -42,6 +42,8 @@ After deployment, submit a test application and verify it appears in the admin d
 
 ## Function behavior and setup limits
 
+- Public content is cached for 30 seconds, so a change made in the dashboard can take that long to appear on the site. Private data is never cached.
+- The site link preview uses `og.png`. Its address in `index.html` must match the live domain.
 - Application submissions are validated and saved to Supabase for review in the admin dashboard. Email notifications are not used.
 - Each client IP is limited to five application submissions per day using a hashed IP. The raw IP is not stored.
 - Public content is read through a server function. Only published announcements and events are public. All dashboard writes and private application reads require a Supabase account whose server-verified `app_metadata.role` is `admin`.

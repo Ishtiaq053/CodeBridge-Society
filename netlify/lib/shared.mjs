@@ -10,8 +10,16 @@ export const headers = {
 /** A problem with the caller's input. Its message is safe to show to them. */
 export class InvalidRequest extends Error {}
 
-export function reply(statusCode, body) {
-  return { statusCode, headers, body: JSON.stringify(body) };
+// Visitors share one copy for 30 seconds, so a traffic spike does not reach the database.
+// Browsers still check every time, and nothing private or failed is ever cached.
+export const publicCache = {
+  'cache-control': 'public, max-age=0, must-revalidate',
+  'netlify-cdn-cache-control': 'public, s-maxage=30',
+  'netlify-vary': 'query=resource|all',
+};
+
+export function reply(statusCode, body, extraHeaders) {
+  return { statusCode, headers: { ...headers, ...extraHeaders }, body: JSON.stringify(body) };
 }
 
 export function supabaseUrl() {

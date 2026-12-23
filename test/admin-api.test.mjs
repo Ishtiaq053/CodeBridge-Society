@@ -57,6 +57,17 @@ test('fake accounts can be removed but administrators cannot', async () => {
   assert.deepEqual(supabase.users.map(user => user.email), ['admin@example.com']);
 });
 
+test('only successful public content may be cached', async () => {
+  const cache = async (rawQuery, token) => (await handler({ httpMethod: 'GET', rawQuery, headers: token ? { authorization: `Bearer ${token}` } : {} })).headers;
+  assert.match((await cache('resource=events'))['netlify-cdn-cache-control'], /s-maxage=30/);
+  for (const query of ['resource=events&all=true', 'resource=applications', 'resource=accounts', 'resource=session']) for (const token of [undefined, supabase.token(admin)]) {
+    const headers = await cache(query, token);
+    assert.equal(headers['cache-control'], 'no-store'); assert.equal(headers['netlify-cdn-cache-control'], undefined);
+  }
+  supabase.tables.events = undefined;
+  assert.equal((await cache('resource=events'))['cache-control'], 'no-store');
+});
+
 test('hidden events stay private', async () => {
   const event = { title: 'Draft', description: 'Text', event_date: '2027-01-10', published: false };
   assert.equal((await asAdmin('POST', 'resource=events', event)).status, 201);

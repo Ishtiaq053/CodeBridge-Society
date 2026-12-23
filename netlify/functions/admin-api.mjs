@@ -1,7 +1,7 @@
 import { checkAdmin, describeAccount, listAccounts, removeAccount } from '../lib/accounts.mjs';
 import { cleanRecord, resources } from '../lib/content.mjs';
 import { MAX_IMAGE_REQUEST, removeImage, saveImage, withImageUrl } from '../lib/images.mjs';
-import { InvalidRequest, database, readJson, reply } from '../lib/shared.mjs';
+import { InvalidRequest, database, publicCache, readJson, reply } from '../lib/shared.mjs';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const statuses = ['new', 'reviewing', 'accepted', 'declined'];
@@ -77,7 +77,7 @@ export const handler = async event => {
 
   if (event.httpMethod === 'GET' && isContent && params.get('all') !== 'true') {
     try {
-      return reply(200, await listContent(resource, true));
+      return reply(200, await listContent(resource, true), publicCache);
     } catch (error) {
       console.error('Public content request failed:', error.message);
       return reply(503, { message: 'Content is temporarily unavailable.' });
