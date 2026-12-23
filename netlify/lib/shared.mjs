@@ -7,8 +7,19 @@ export const headers = {
   'cross-origin-resource-policy': 'same-origin',
 };
 
-export function reply(statusCode, body) {
-  return { statusCode, headers, body: JSON.stringify(body) };
+/** A problem with the caller's input. Its message is safe to show to them. */
+export class InvalidRequest extends Error {}
+
+// Visitors share one copy for 30 seconds, so a traffic spike does not reach the database.
+// Browsers still check every time, and nothing private or failed is ever cached.
+export const publicCache = {
+  'cache-control': 'public, max-age=0, must-revalidate',
+  'netlify-cdn-cache-control': 'public, s-maxage=30',
+  'netlify-vary': 'query=resource|all',
+};
+
+export function reply(statusCode, body, extraHeaders) {
+  return { statusCode, headers: { ...headers, ...extraHeaders }, body: JSON.stringify(body) };
 }
 
 export function supabaseUrl() {
@@ -23,13 +34,19 @@ export function env() {
   return { url: supabaseUrl(), key };
 }
 
-export async function database(path, { method = 'GET', body, prefer } = {}) {
+/** Calls a Supabase service with the server-only key. Never return its raw response to a browser. */
+export async function serviceFetch(path, { headers: extra, ...options } = {}) {
   const { url, key } = env();
-  const response = await fetch(`${url}/rest/v1/${path}`, {
+  return fetch(`${url}${path}`, {
+    ...options,
+    headers: { apikey: key, ...(key.startsWith('sb_secret_') ? {} : { authorization: `Bearer ${key}` }), ...extra },
+  });
+}
+
+export async function database(path, { method = 'GET', body, prefer } = {}) {
+  const response = await serviceFetch(`/rest/v1/${path}`, {
     method,
     headers: {
-      apikey: key,
-      ...(key.startsWith('sb_secret_') ? {} : { authorization: `Bearer ${key}` }),
       'content-type': 'application/json',
       ...(prefer ? { prefer } : {}),
     },
@@ -41,8 +58,8 @@ export async function database(path, { method = 'GET', body, prefer } = {}) {
 }
 
 export async function readJson(event, maxBytes = 12000) {
-  if (!event.body || Buffer.byteLength(event.body) > maxBytes) throw new Error('Invalid request size.');
-  try { return JSON.parse(event.body); } catch { throw new Error('Request body must be valid JSON.'); }
+  if (!event.body || Buffer.byteLength(event.body) > maxBytes) throw new InvalidRequest('The request is empty or too large.');
+  try { return JSON.parse(event.body); } catch { throw new InvalidRequest('Request body must be valid JSON.'); }
 }
 
 export function wordCount(value) {

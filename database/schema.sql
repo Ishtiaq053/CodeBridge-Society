@@ -25,6 +25,18 @@ create table if not exists public.announcements (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.events (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (length(title) between 1 and 160),
+  description text not null check (length(description) between 1 and 5000),
+  event_date date not null,
+  location text not null default '' check (length(location) <= 160),
+  image_path text not null default '' check (length(image_path) <= 100),
+  published boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.achievements (
   id uuid primary key default gen_random_uuid(),
   title text not null check (length(title) between 1 and 160),
@@ -41,6 +53,7 @@ create table if not exists public.projects (
   members text not null default '' check (length(members) <= 500),
   project_url text not null default '' check (length(project_url) <= 500),
   completed_on date,
+  image_path text not null default '' check (length(image_path) <= 100),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -51,6 +64,7 @@ create table if not exists public.members (
   role text not null check (length(role) between 1 and 120),
   bio text not null default '' check (length(bio) <= 2000),
   joined_year integer check (joined_year between 2000 and 2100),
+  image_path text not null default '' check (length(image_path) <= 100),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -79,17 +93,25 @@ $$;
 
 alter table public.applications enable row level security;
 alter table public.announcements enable row level security;
+alter table public.events enable row level security;
 alter table public.achievements enable row level security;
 alter table public.projects enable row level security;
 alter table public.members enable row level security;
 alter table public.application_rate_limits enable row level security;
 
-revoke all on public.applications, public.announcements, public.achievements,
+revoke all on public.applications, public.announcements, public.events, public.achievements,
   public.projects, public.members, public.application_rate_limits from anon, authenticated;
-grant all on public.applications, public.announcements, public.achievements,
+grant all on public.applications, public.announcements, public.events, public.achievements,
   public.projects, public.members, public.application_rate_limits to service_role;
 revoke all on function public.consume_application_slot(text) from public, anon, authenticated;
 grant execute on function public.consume_application_slot(text) to service_role;
+
+-- Pictures are public to view. There are deliberately no storage.objects policies, so browsers
+-- cannot upload, replace, list or delete files; only the server function can.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('site-images', 'site-images', true, 2097152, array['image/jpeg'])
+on conflict (id) do update set public = excluded.public,
+  file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 -- After creating the designated admin in Authentication, replace the UUID below.
 -- Update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
