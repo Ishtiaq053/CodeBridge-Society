@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { database, env, readJson, reply, safeText, wordCount } from './_shared.mjs';
+import { createHmac } from 'node:crypto';
+import { database, env, readJson, reply, safeText, wordCount } from '../lib/shared.mjs';
 
 const interests = new Set(['Computer Science', 'Accounting', 'Economics', 'Business', 'Finance']);
 
@@ -31,10 +31,10 @@ export const handler = async event => {
   }
 
   try {
-    const { url } = env();
+    const { key } = env();
     const suppliedIp = event.headers?.['x-nf-client-connection-ip'] || '';
     if (!suppliedIp) return reply(503, { message: 'The application service is temporarily unavailable. Please try again shortly.' });
-    const ipHash = createHash('sha256').update(`${url}:${suppliedIp}`).digest('hex');
+    const ipHash = createHmac('sha256', key).update(suppliedIp).digest('hex');
     const allowed = await database('rpc/consume_application_slot', { method: 'POST', body: { p_ip_hash: ipHash } });
     if (allowed !== true) return reply(429, { message: 'Too many applications from this connection today. Please try again tomorrow.' });
 

@@ -1,8 +1,11 @@
+import { positionRank } from '/js/positions.mjs';
+
 (function () {
   var api = '/api/admin?resource=';
   var cards = {
     projects: { target: 'projGrid', controls: 'projectCarouselControls', position: 'projectCarouselPosition', title: 'title', body: 'description', date: 'completed_on', className: 'pcard', empty: 'No projects uploaded yet.' },
-    members: { target: 'memberGrid', controls: 'memberCarouselControls', position: 'memberCarouselPosition', title: 'full_name', body: 'role', date: 'joined_year', className: 'mcard', empty: 'No core members added yet.' },
+    members: { target: 'memberGrid', empty: 'No core members added yet.' },
+    events: { target: 'eventGrid', controls: 'eventCarouselControls', position: 'eventCarouselPosition', title: 'title', body: 'description', date: 'event_date', className: 'ecard', empty: 'No events uploaded yet.' },
     announcements: { target: 'announcementGrid', controls: 'announcementCarouselControls', position: 'announcementCarouselPosition', title: 'title', body: 'body', date: 'published_on', className: 'ecard', empty: 'Announcements will appear here.' },
     achievements: { target: 'achievementGrid', controls: 'achievementCarouselControls', position: 'achievementCarouselPosition', title: 'title', body: 'description', date: 'achieved_on', className: 'ecard', empty: 'No achievements added yet.' }
   };
@@ -12,6 +15,40 @@
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = text;
     return node;
+  }
+
+  function picture(source, alt, className) {
+    var image = element('img', className);
+    image.src = source; image.alt = alt; image.loading = 'lazy'; image.decoding = 'async';
+    return image;
+  }
+
+  function memberCard(member, size) {
+    var card = element('article', 'member ' + size);
+    var name = member.full_name || '';
+    var photo = element('div', 'member-photo');
+    if (member.image_url) photo.appendChild(picture(member.image_url, name, ''));
+    else {
+      var words = name.trim().split(/\s+/);
+      var initials = element('span', '', (Array.from(words[0])[0] || '') + (words.length > 1 ? Array.from(words[words.length - 1])[0] : ''));
+      initials.setAttribute('aria-hidden', 'true'); photo.appendChild(initials);
+    }
+    card.append(photo, element('h3', '', name), element('p', 'position', member.role || ''));
+    if (member.bio) card.appendChild(element('p', 'bio', member.bio));
+    if (member.joined_year) card.appendChild(element('small', 'mono', 'Since ' + member.joined_year));
+    return card;
+  }
+
+  /* President on top, vice presidents below, then everyone else in the server's seniority order. */
+  function renderTeam(grid, members) {
+    var rows = [['lead', []], ['deputy', []], ['', []]];
+    members.forEach(function (member) { rows[Math.min(positionRank(member.role), 2)][1].push(member); });
+    rows.forEach(function (row) {
+      if (!row[1].length) return;
+      var line = element('div', 'team-row');
+      row[1].forEach(function (member) { line.appendChild(memberCard(member, row[0])); });
+      grid.appendChild(line);
+    });
   }
 
   function setupCarousel(config, grid) {
@@ -86,8 +123,15 @@
         return;
       }
 
+      if (resource === 'members') {
+        renderTeam(grid, rows);
+        if (window.observeCodeBridgeMotion) window.observeCodeBridgeMotion(grid);
+        return;
+      }
+
       rows.forEach(function (row) {
         var card = element('article', config.className);
+        if (row.image_url) card.appendChild(picture(row.image_url, row[config.title] || '', 'card-image'));
         var body = element('div', config.className + '-body');
         body.appendChild(element('h3', '', row[config.title] || ''));
         body.appendChild(element('p', '', row[config.body] || ''));
@@ -104,7 +148,7 @@
             }
           } catch (_) { /* Ignore malformed project links. */ }
         }
-        if (row[config.date]) body.appendChild(element('small', 'mono', String(row[config.date])));
+        if (row[config.date]) body.appendChild(element('small', 'mono', [row[config.date], row.location].filter(Boolean).join(' · ')));
         card.appendChild(body);
         grid.appendChild(card);
       });
