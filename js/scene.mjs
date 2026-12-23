@@ -3,7 +3,7 @@
  * something built. Cables are springs: vehicles nudge them and the pointer can pluck them.
  */
 const NS = 'http://www.w3.org/2000/svg';
-const CARGO = [['Problem', 'Code'], ['Expenses', 'Budget'], ['Marks', 'Grade'], ['Question', 'Algorithm'], ['Receipts', 'Ledger'], ['Idea', 'App'], ['Prices', 'Forecast'], ['Survey', 'Insight']];
+export const CARGO = [['Problem', 'Code'], ['Expenses', 'Budget'], ['Marks', 'Grade'], ['Question', 'Algorithm'], ['Receipts', 'Ledger'], ['Idea', 'App'], ['Prices', 'Forecast'], ['Survey', 'Insight']];
 const CENTRE = 600, DECK = 296, SPEED = 92, SPACING = 330;
 const STIFFNESS = 1100, DAMPING = 5;
 

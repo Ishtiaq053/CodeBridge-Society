@@ -10,6 +10,14 @@ import { positionRank } from '/js/positions.mjs';
     achievements: { target: 'achievementGrid', controls: 'achievementCarouselControls', position: 'achievementCarouselPosition', title: 'title', body: 'description', date: 'achieved_on', className: 'ecard', empty: 'Achievements will be listed here as members earn them.' }
   };
 
+  var ICONS = {
+    award: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5.5"/><path d="M8.5 13 7 22l5-2.8L17 22l-1.5-9"/></svg>',
+    announce: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v2a2 2 0 0 0 2 2h2l5 4V5l-5 4H6a2 2 0 0 0-2 2Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 1 0-13 0c0 5.2 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+  };
+
   function element(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -17,7 +25,16 @@ import { positionRank } from '/js/positions.mjs';
     return node;
   }
 
+  function iconNode(name, className) {
+    var span = element('span', className || 'card-icon');
+    span.innerHTML = ICONS[name] || '';
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  }
+
   var LONG_TEXT = 170;
+  var LONG_BIO = 140;
+
   function readableDate(value) {
     var date = new Date(String(value) + 'T00:00:00Z');
     return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -36,30 +53,37 @@ import { positionRank } from '/js/positions.mjs';
     if (!href) return null;
     var link = element('a', className, 'View project');
     link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    if (className === 'project-link') link.appendChild(iconNode('arrow', 'inline-icon'));
     return link;
   }
 
   var dialog;
-  function showDetail(row, config, facts) {
+  function ensureDialog() {
     if (!dialog) {
       dialog = element('dialog', 'detail');
       dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
       document.body.appendChild(dialog);
     }
+    return dialog;
+  }
+
+  function showDetail(row, config, facts) {
+    var d = ensureDialog();
     var body = element('div', 'detail-body');
     var title = element('h3', '', row[config.title]); title.id = 'detailTitle';
-    dialog.setAttribute('aria-labelledby', title.id);
+    d.setAttribute('aria-labelledby', title.id);
+    if (config.metaLabel) body.appendChild(element('span', 'detail-meta', config.metaLabel));
     body.append(title, element('p', '', row[config.body]));
-    if (row.members) body.appendChild(element('p', '', 'Built by ' + row.members));
-    if (facts) body.appendChild(element('p', '', facts));
+    if (row.members) body.appendChild(element('p', 'detail-sub', 'Built by ' + row.members));
+    if (facts) body.appendChild(element('p', 'detail-sub', facts));
     var actions = element('div', 'cta');
     var link = projectLink(row, 'btn pri'); if (link) actions.appendChild(link);
-    var close = element('button', 'btn sec', 'Close'); close.type = 'button'; close.addEventListener('click', function () { dialog.close(); });
+    var close = element('button', 'btn sec', 'Close'); close.type = 'button'; close.addEventListener('click', function () { d.close(); });
     actions.appendChild(close); body.appendChild(actions);
-    dialog.replaceChildren();
-    if (row.image_url) dialog.appendChild(picture(row.image_url, row[config.title], ''));
-    dialog.appendChild(body);
-    dialog.showModal(); dialog.scrollTop = 0; close.focus({ preventScroll: true });
+    d.replaceChildren();
+    if (row.image_url) d.appendChild(picture(row.image_url, row[config.title], ''));
+    d.appendChild(body);
+    d.showModal(); d.scrollTop = 0; close.focus({ preventScroll: true });
   }
 
   function picture(source, alt, className) {
@@ -68,32 +92,71 @@ import { positionRank } from '/js/positions.mjs';
     return image;
   }
 
-  function memberCard(member, size) {
-    var card = element('article', 'member ' + size);
+  function memberTier(role) {
+    var rank = positionRank(role);
+    if (rank === 0) return 'tier-president';
+    if (rank <= 2) return 'tier-exec';
+    return 'tier-member';
+  }
+
+  function memberCard(member) {
+    var tier = memberTier(member.role);
+    var card = element('article', 'member ' + tier);
     var name = member.full_name || '';
     var photo = element('div', 'member-photo');
-    if (member.image_url) photo.appendChild(picture(member.image_url, name, ''));
+    var frame = element('div', 'member-photo-frame');
+    if (member.image_url) frame.appendChild(picture(member.image_url, name, ''));
     else {
-      var words = name.trim().split(/\s+/);
-      var initials = element('span', '', (Array.from(words[0])[0] || '') + (words.length > 1 ? Array.from(words[words.length - 1])[0] : ''));
-      initials.setAttribute('aria-hidden', 'true'); photo.appendChild(initials);
+      var words = name.trim().split(/\s+/).filter(Boolean);
+      var initialsText = words.length ? (Array.from(words[0])[0] || '') + (words.length > 1 ? Array.from(words[words.length - 1])[0] : '') : 'CB';
+      var initials = element('span', '', initialsText);
+      initials.setAttribute('aria-hidden', 'true');
+      frame.appendChild(initials);
     }
-    card.append(photo, element('h3', '', name), element('p', 'position', member.role || ''));
-    if (member.bio) card.appendChild(element('p', 'bio', member.bio));
-    if (member.joined_year) card.appendChild(element('small', 'mono', 'Since ' + member.joined_year));
+    photo.appendChild(frame);
+    card.append(photo, element('h3', '', name));
+    if (member.role) card.appendChild(element('p', 'position', member.role));
+    if (member.bio) {
+      var bio = element('p', 'bio', member.bio);
+      card.appendChild(bio);
+      if (String(member.bio).length > LONG_BIO) {
+        var readBio = element('button', 'member-more', 'Read bio');
+        readBio.type = 'button';
+        readBio.setAttribute('aria-label', 'Read full bio of ' + name);
+        readBio.addEventListener('click', function () {
+          showDetail(
+            { full_name: name, bio: member.bio, image_url: member.image_url },
+            { title: 'full_name', body: 'bio', metaLabel: member.role || 'Core Member' },
+            member.joined_year ? 'Member since ' + member.joined_year : ''
+          );
+        });
+        card.appendChild(readBio);
+      }
+    }
+    if (member.joined_year) card.appendChild(element('small', 'member-since mono', 'Since ' + member.joined_year));
     return card;
   }
 
-  /* President on top, vice presidents below, then everyone else in the server's seniority order. */
+  /* Horizontal responsive layout preserving exact seniority hierarchy from the server. */
   function renderTeam(grid, members) {
-    var rows = [['lead', []], ['deputy', []], ['', []]];
-    members.forEach(function (member) { rows[Math.min(positionRank(member.role), 2)][1].push(member); });
-    rows.forEach(function (row) {
-      if (!row[1].length) return;
-      var line = element('div', 'team-row');
-      row[1].forEach(function (member) { line.appendChild(memberCard(member, row[0])); });
-      grid.appendChild(line);
-    });
+    var leadership = members.filter(function (member) { return positionRank(member.role) <= 6; });
+    var core = members.filter(function (member) { return positionRank(member.role) >= 7; });
+
+    function appendGroup(labelText, list) {
+      var group = element('div', 'team-group');
+      if (labelText) group.appendChild(element('div', 'team-group-label', labelText));
+      var track = element('div', 'team-grid');
+      list.forEach(function (member) { track.appendChild(memberCard(member)); });
+      group.appendChild(track);
+      grid.appendChild(group);
+    }
+
+    if (leadership.length >= 2 && core.length >= 2) {
+      appendGroup('Executive Leadership', leadership);
+      appendGroup('Core Team', core);
+    } else {
+      appendGroup('', members);
+    }
   }
 
   function setupCarousel(config, grid) {
@@ -174,17 +237,62 @@ import { positionRank } from '/js/positions.mjs';
         return;
       }
 
-      rows.forEach(function (row) {
-        var card = element('article', config.className);
-        if (row.image_url) card.appendChild(picture(row.image_url, row[config.title] || '', 'card-image'));
+      rows.forEach(function (row, idx) {
+        var cardClass = config.className;
+        if (resource === 'announcements') cardClass += ' card-announcement' + (idx === 0 ? ' is-featured' : '');
+        if (resource === 'achievements') cardClass += ' card-achievement';
+        if (resource === 'events') cardClass += ' card-event';
+
+        var card = element('article', cardClass);
+        if (row.image_url) {
+          var media = element('div', 'card-media');
+          media.appendChild(picture(row.image_url, row[config.title] || '', 'card-image'));
+          card.appendChild(media);
+        }
+
         var body = element('div', config.className + '-body');
-        var facts = [row[config.date] ? readableDate(row[config.date]) : '', row.location].filter(Boolean).join(', ');
-        var soon = resource === 'events' ? countdown(row.event_date) : '';
-        if (soon) body.appendChild(element('span', 'soon', soon));
+        var dateText = row[config.date] ? readableDate(row[config.date]) : '';
+        var facts = [dateText, row.location].filter(Boolean).join(', ');
+
+        if (resource === 'announcements') {
+          var aHead = element('div', 'card-head');
+          aHead.appendChild(iconNode('announce', 'card-badge-icon is-teal'));
+          if (idx === 0) aHead.appendChild(element('span', 'latest-pill', 'Latest'));
+          else if (dateText) aHead.appendChild(element('span', 'meta-date mono', dateText));
+          body.appendChild(aHead);
+        } else if (resource === 'achievements') {
+          var cHead = element('div', 'card-head');
+          cHead.appendChild(iconNode('award', 'card-badge-icon is-gold'));
+          if (dateText) cHead.appendChild(element('span', 'meta-date mono', dateText));
+          body.appendChild(cHead);
+        } else if (resource === 'events') {
+          var soon = countdown(row.event_date);
+          if (soon) body.appendChild(element('span', 'soon', soon));
+        }
+
         body.appendChild(element('h3', '', row[config.title] || ''));
         body.appendChild(element('p', 'card-text', row[config.body] || ''));
         if (row.members) body.appendChild(element('p', 'project-members', 'Built by ' + row.members));
-        if (facts) body.appendChild(element('div', 'when', facts));
+
+        if (resource === 'events' && (dateText || row.location)) {
+          var meta = element('div', 'when');
+          if (dateText) {
+            var dItem = element('span', 'meta-item');
+            dItem.append(iconNode('calendar', 'meta-icon'), element('span', '', dateText));
+            meta.appendChild(dItem);
+          }
+          if (row.location) {
+            var lItem = element('span', 'meta-item');
+            lItem.append(iconNode('pin', 'meta-icon'), element('span', '', row.location));
+            meta.appendChild(lItem);
+          }
+          body.appendChild(meta);
+        } else if (facts && resource !== 'achievements' && !(resource === 'announcements' && idx > 0)) {
+          var when = element('div', 'when');
+          when.append(iconNode('calendar', 'meta-icon'), element('span', '', facts));
+          body.appendChild(when);
+        }
+
         var actions = element('div', 'card-actions');
         if (row.image_url || String(row[config.body] || '').length > LONG_TEXT) {
           var more = element('button', 'linkbtn', 'Read more'); more.type = 'button';

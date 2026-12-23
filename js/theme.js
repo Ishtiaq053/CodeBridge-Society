@@ -12,20 +12,24 @@
     if (THEMES.indexOf(saved) !== -1) choice = saved;
   } catch (_) { /* Storage is blocked: follow the device. */ }
 
+  function resolve() {
+    return choice === 'auto' ? (system.matches ? 'night' : 'day') : choice;
+  }
   function apply() {
-    root.setAttribute('data-theme', choice === 'auto' ? (system.matches ? 'night' : 'day') : choice);
+    root.setAttribute('data-theme', resolve());
   }
   system.addEventListener('change', apply);
   apply();
 
   window.CodeBridgeTheme = {
     get: function () { return choice; },
+    resolved: resolve,
     set: function (next) {
       choice = THEMES.indexOf(next) === -1 ? 'auto' : next;
       try { if (choice === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, choice); } catch (_) { /* Lasts for this visit only. */ }
       root.classList.add('theme-shift');
       apply();
-      window.setTimeout(function () { root.classList.remove('theme-shift'); }, 900);
+      window.setTimeout(function () { root.classList.remove('theme-shift'); }, 260);
     }
   };
 })();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CodeBridge, the computing and finance society at Chenab College Jhang</title>
 <meta name="description" content="CodeBridge is the Computer Science, Technology and Finance society at Chenab College Jhang. Learn, think and build with O and A Level students.">
-<meta name="theme-color" content="#0C1B33">
+<meta name="theme-color" content="#101D36">
 <meta property="og:type" content="website">
 <meta property="og:title" content="CodeBridge: Learn. Think. Build.">
 <meta property="og:description" content="CodeBridge is the Computer Science, Technology and Finance society at Chenab College Jhang. Learn, think and build with O and A Level students.">
@@ -16,7 +16,7 @@
 <script src="/js/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
@@ -30,8 +30,8 @@
 <rect x="97.50" y="56.25" width="5" height="31.75" style="fill:var(--gold)"/>
 <path d="M12 88 A52 44 0 0 1 57.00 44.40" fill="none" style="stroke:var(--teal)" stroke-width="12"/>
 <path d="M71.00 44.40 A52 44 0 0 1 116 88" fill="none" style="stroke:var(--gold)" stroke-width="12"/>
-<rect x="60" y="38.0" width="8" height="12" rx="1.5" style="fill:var(--ink)"/>
-<rect x="6" y="88" width="116" height="12" rx="3" style="fill:var(--ink)"/></g></defs>
+<rect x="60" y="38.0" width="8" height="12" rx="1.5" style="fill:var(--navy)"/>
+<rect x="6" y="88" width="116" height="12" rx="3" style="fill:var(--navy)"/></g></defs>
 </svg>
 
 <header class="top">
@@ -42,7 +42,7 @@
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#financetech">FinanceTech</a>
-      <a href="#join">Who can join</a>
+      <a href="#join">Who Can Join</a>
       <a href="#programs">Programs</a>
       <a href="#members">Core Members</a>
       <a href="#projects">Projects</a>
@@ -52,14 +52,16 @@
       <a href="/admin/" class="nav-admin">Admin Portal</a>
       <a href="#apply" class="nav-cta">Apply Now</a>
     </nav>
-    <div class="theme-menu" data-theme-menu></div>
-    <button class="iconbtn burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+    <div class="nav-actions">
+      <div class="theme-menu" data-theme-menu></div>
+      <button class="iconbtn burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </div>
   <div class="mpanel" id="mpanel"><div class="wrap">
     <a href="#financetech">FinanceTech</a>
-    <a href="#join">Who can join</a>
+    <a href="#join">Who Can Join</a>
     <a href="#programs">Programs</a>
     <a href="#members">Core Members</a>
     <a href="#projects">Projects</a>
@@ -73,19 +75,35 @@
 </header>
 
 <main id="top">
-<div class="hero">
-  <div class="wrap">
-    <span class="college">Chenab College Jhang</span>
-    <h1 class="motto"><span class="w1">Learn.</span> <span class="w2">Think.</span> <span class="w3">Build.</span></h1>
-    <div class="hero-row">
+<section class="hero" aria-label="Welcome to CodeBridge">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <div class="college hero-stagger"><span class="college-dot" aria-hidden="true"></span>Chenab College Jhang</div>
+    <h1 class="motto" aria-label="Learn. Think. Build.">
+      <span class="w1 hero-stagger">Learn.</span>
+      <span class="w2 hero-stagger">Think.</span>
+      <span class="w3-wrap hero-stagger" id="heroWordWrap" aria-hidden="true">
+        <span class="w3-sizer" id="heroWordSizer">Algorithm.</span>
+        <span class="w3 is-active" id="heroWord">Build.</span>
+      </span>
+    </h1>
+    <div class="hero-row hero-stagger">
       <p class="tag">Bridging Students, Technology and the Future.</p>
-      <div class="cta"><a class="btn pri" href="#apply">Apply to Join</a><a class="btn sec" href="#path">Try a problem</a></div>
+      <div class="cta">
+        <a class="btn pri" href="#apply" aria-label="Apply to join CodeBridge">Apply to Join<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn sec" href="#path" aria-label="Try an interactive problem">Try a Problem</a>
+      </div>
     </div>
   </div>
   <figure class="scene" id="scene">
     <svg viewBox="0 0 1200 420" role="img" aria-label="The CodeBridge logo as a bridge over a river. Problems, marks and expenses drive on from the left bank and leave on the right as code, grades and budgets.">
       <g class="stars"><circle cx="150" cy="60" r="2"/><circle cx="60" cy="130" r="1.6"/><circle cx="330" cy="40" r="1.8"/><circle cx="470" cy="24" r="1.4"/><circle cx="760" cy="36" r="1.8"/><circle cx="1010" cy="54" r="2"/><circle cx="1120" cy="110" r="1.6"/><circle cx="-90" cy="70" r="1.8"/><circle cx="1290" cy="60" r="1.8"/><circle cx="240" cy="110" r="1.4"/><circle cx="600" cy="150" r="1.4"/><circle cx="690" cy="190" r="1.2"/></g>
-      <circle class="sun" r="42"/>
+      <circle class="sun-glow" r="76"/>
+      <circle class="sun" r="40"/>
+      <g class="clouds" aria-hidden="true">
+        <path class="cloud c1" d="M120 96a22 22 0 0 1 42-6 18 18 0 0 1 30 6 14 14 0 0 1-2 28H126a14 14 0 0 1-6-28Z"/>
+        <path class="cloud c2" d="M980 124a18 18 0 0 1 34-4 15 15 0 0 1 25 4 12 12 0 0 1-2 24h-52a12 12 0 0 1-5-24Z"/>
+      </g>
       <g class="town">
         <path d="M-500 312V262h90v-24h70v40h80v-30h60v64z"/>
         <path d="M20 312V222h54v-16a32 32 0 0 1 64 0v16h54v90z"/>
@@ -95,7 +113,7 @@
       <rect class="river" x="-1200" y="334" width="3600" height="86"/>
       <path class="bank-edge" d="M-1200 312H250L206 420H-1200zM950 312H2400V420H994z"/>
       <path class="pier" d="M268 312h26v74h-26zM906 312h26v74h-26z"/>
-      <g class="waves"><path class="wave one" d="M-1240 368 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0"/><path class="wave two" d="M-1240 392 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0"/></g>
+      <g class="waves"><path class="wave one" d="M-1240 368 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0"/><path class="wave two" d="M-1240 392 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0 q20 -9 40 0 t40 0"/></g>
       <g class="arch">
           <path class="cable l" data-x="335" data-top="173.9" d="M335 173.9V296"/>
           <path class="cable l" data-x="390" data-top="130.2" d="M390 130.2V296"/>
@@ -115,9 +133,13 @@
     <figcaption>Computer Science · Technology · Finance</figcaption>
     <button class="scene-pause" type="button" aria-label="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
   </figure>
-</div>
+</section>
 
-<div class="strip"><div class="wrap"><span><b>Open to</b> O/A Level</span><span><b>Method</b> Learn → Practise → Build</span><span><b>Fields</b> Computer Science · Accounting · Economics · Business</span></div></div>
+<div class="strip"><div class="wrap">
+  <span><i class="strip-dot" aria-hidden="true"></i><b>Open to</b> O/A Level</span>
+  <span><i class="strip-dot is-gold" aria-hidden="true"></i><b>Method</b> Learn → Practise → Build</span>
+  <span><i class="strip-dot" aria-hidden="true"></i><b>Fields</b> Computer Science · Accounting · Economics · Business</span>
+</div></div>
 
 <!-- Section 1: The Gap -->
 <section id="gap">
@@ -135,9 +157,9 @@
       <div class="span">
         <svg viewBox="0 0 300 120" aria-hidden="true">
           <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="var(--teal)"/><stop offset="1" stop-color="var(--gold)"/></linearGradient></defs>
-          <path class="draw" pathLength="1" d="M20 96 C20 8 280 8 280 96" fill="none" stroke="url(#gg)" stroke-width="10"/>
-          <g class="draw-later" stroke="url(#gg)" stroke-width="4"><path d="M60 96V50M95 96V32M130 96V24M170 96V24M205 96V32M240 96V50"/></g>
-          <rect x="0" y="96" width="300" height="9" rx="2" fill="var(--ink)"/>
+          <path class="draw" pathLength="1" d="M20 96 C20 8 280 8 280 96" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round"/>
+          <g class="draw-later" stroke="url(#gg)" stroke-width="4" stroke-linecap="round"><path d="M60 96V50M95 96V32M130 96V24M170 96V24M205 96V32M240 96V50"/></g>
+          <rect x="0" y="96" width="300" height="9" rx="4" fill="var(--navy)"/>
         </svg>
         <div class="what">CodeBridge Foundation</div>
         <div class="sub">From Beginner to Builder, plus the O Level to A Level CS Transition Program for O2 and O3 students</div>
@@ -170,12 +192,41 @@
     <div class="eyebrow">What we do</div>
     <h2 class="h2">Six core areas, one society.</h2>
     <div class="areas">
-      <article class="area"><h3><i></i>Computer Science Foundations</h3><p>The ideas behind computing, taught at several difficulty levels so beginners are never overwhelmed.</p><div class="chips"><span class="chip">ICT vs Computer Science</span><span class="chip">Flowcharts</span><span class="chip">Variables</span><span class="chip">Loops</span><span class="chip">Functions</span><span class="chip">Debugging</span></div></article>
-      <article class="area"><h3><i></i>Coding &amp; Problem Solving</h3><p>Workshops that follow Learn, Practise, Build. Students make small projects instead of watching demonstrations.</p><div class="chips"><span class="chip">Python</span><span class="chip">HTML/CSS</span><span class="chip">JavaScript</span><span class="chip">Spreadsheet formulas</span></div></article>
-      <article class="area"><h3><i></i>Technology &amp; Emerging Technologies</h3><p>An AI Awareness Programme and Cybersecurity Awareness for students from every stream.</p><div class="chips"><span class="chip">What is AI?</span><span class="chip">Responsible AI</span><span class="chip">Phishing</span><span class="chip">Digital identity</span></div></article>
-      <article class="area"><h3><i></i>Projects &amp; Competitions</h3><p>CodeRush, Debugging Challenges and Solve It With Technology, with a level for every starting point.</p><div class="chips"><span class="chip">Calculator</span><span class="chip">Quiz app</span><span class="chip">Expense tracker</span><span class="chip">Business dashboard</span></div></article>
-      <article class="area"><h3><i></i>Career &amp; University Exposure</h3><p>A first look at university and career pathways, so students know where a skill can lead.</p></article>
-      <article class="area fin"><h3><i></i>FinanceTech: Technology × Finance</h3><p>How technology is changing accounting, economics, business and modern financial systems.</p><div class="chips"><span class="chip">FinTech</span><span class="chip">Accounting</span><span class="chip">Economics</span><span class="chip">Business</span></div></article>
+      <article class="area">
+        <div class="area-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2.2"/></svg></div>
+        <h3>Computer Science Foundations</h3>
+        <p>The ideas behind computing, taught at several difficulty levels so beginners are never overwhelmed.</p>
+        <div class="chips"><span class="chip">ICT vs Computer Science</span><span class="chip">Flowcharts</span><span class="chip">Variables</span><span class="chip">Loops</span><span class="chip">Functions</span><span class="chip">Debugging</span></div>
+      </article>
+      <article class="area">
+        <div class="area-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
+        <h3>Coding &amp; Problem Solving</h3>
+        <p>Workshops that follow Learn, Practise, Build. Students make small projects instead of watching demonstrations.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">HTML/CSS</span><span class="chip">JavaScript</span><span class="chip">Spreadsheet formulas</span></div>
+      </article>
+      <article class="area">
+        <div class="area-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6c0 2.5-1.5 4.2-2.8 5.4-.7.6-1.2 1.4-1.2 2.3V18h-4v-1.3c0-.9-.5-1.7-1.2-2.3C7.5 13.2 6 11.5 6 9a6 6 0 0 1 6-6Z"/><path d="M10 21h4"/></svg></div>
+        <h3>Technology &amp; Emerging Technologies</h3>
+        <p>An AI Awareness Programme and Cybersecurity Awareness for students from every stream.</p>
+        <div class="chips"><span class="chip">What is AI?</span><span class="chip">Responsible AI</span><span class="chip">Phishing</span><span class="chip">Digital identity</span></div>
+      </article>
+      <article class="area">
+        <div class="area-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0V4Z"/><path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg></div>
+        <h3>Projects &amp; Competitions</h3>
+        <p>CodeRush, Debugging Challenges and Solve It With Technology, with a level for every starting point.</p>
+        <div class="chips"><span class="chip">Calculator</span><span class="chip">Quiz app</span><span class="chip">Expense tracker</span><span class="chip">Business dashboard</span></div>
+      </article>
+      <article class="area">
+        <div class="area-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19 12 4l8 15"/><path d="M7.5 14h9M12 19v-3"/></svg></div>
+        <h3>Career &amp; University Exposure</h3>
+        <p>A first look at university and career pathways, so students know where a skill can lead.</p>
+      </article>
+      <article class="area fin">
+        <div class="area-icon is-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg></div>
+        <h3>FinanceTech: Technology × Finance</h3>
+        <p>How technology is changing accounting, economics, business and modern financial systems.</p>
+        <div class="chips"><span class="chip">FinTech</span><span class="chip">Accounting</span><span class="chip">Economics</span><span class="chip">Business</span></div>
+      </article>
     </div>
   </div>
 </section>
@@ -187,9 +238,24 @@
     <h2 class="h2">Technology is not a separate field from finance. It is changing how finance works.</h2>
     <p class="lede">CodeBridge is not only for future programmers. Accounting, Economics and Business students learn to apply technical skills to the subjects they already study.</p>
     <div class="tracks">
-      <article class="track"><div class="x">Accounting × Technology</div><h3>The Future Accountant</h3><p>Digital accounting, financial automation, spreadsheet modelling, fraud detection, AI in accounting and digital payment systems.</p></article>
-      <article class="track"><div class="x">Economics × Technology</div><h3>Economics Through Data</h3><p>Data analysis, visualisation, economic modelling, simulations, digital economies and AI in economics.</p></article>
-      <article class="track"><div class="x">Business × Technology</div><h3>The Digital Business</h3><p>E-commerce, digital marketing, customer analytics, business intelligence, automation and cybersecurity for businesses.</p></article>
+      <article class="track">
+        <div class="track-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h4M8 16h4M15 12h1M15 16h1"/></svg></div>
+        <div class="x">Accounting × Technology</div>
+        <h3>The Future Accountant</h3>
+        <p>Digital accounting, financial automation, spreadsheet modelling, fraud detection, AI in accounting and digital payment systems.</p>
+      </article>
+      <article class="track">
+        <div class="track-icon is-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <div class="x">Economics × Technology</div>
+        <h3>Economics Through Data</h3>
+        <p>Data analysis, visualisation, economic modelling, simulations, digital economies and AI in economics.</p>
+      </article>
+      <article class="track">
+        <div class="track-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9M4 10l2-5h12l2 5"/><path d="M10 14h4"/></svg></div>
+        <div class="x">Business × Technology</div>
+        <h3>The Digital Business</h3>
+        <p>E-commerce, digital marketing, customer analytics, business intelligence, automation and cybersecurity for businesses.</p>
+      </article>
     </div>
 
     <div class="sim" id="sim">
@@ -202,7 +268,8 @@
           <g id="grid"></g>
           <g clip-path="url(#plot)"><line id="dl" class="dl"/><line id="sl" class="sl"/></g>
           <line id="gx" class="gd"/><line id="gy" class="gd"/>
-          <circle id="eq" class="eq" r="6"/>
+          <circle id="eqHalo" class="eq-halo" r="12"/>
+          <circle id="eq" class="eq" r="5.5"/>
           <text id="dtxt" class="tx" style="font-weight:700;fill:var(--teal-text)">Demand</text>
           <text id="stxt" class="tx" style="font-weight:700;fill:var(--gold-text)" text-anchor="end">Supply</text>
           <text class="tx" x="224" y="292" text-anchor="middle">Quantity (notebooks per week)</text>
@@ -229,23 +296,49 @@
     <h2 class="h2">Every stream has a place on the bridge.</h2>
     <p class="lede">Activities match each member's background and skill level. Nobody starts behind.</p>
     <div class="aud">
-      <article class="card"><span class="for">Stream</span><h3>O Level</h3><ul><li>Students who study ICT</li><li>Thinking about A Level Computer Science</li><li>Curious about Economics or Finance</li><li>Interested in financial careers</li></ul></article>
-      <article class="card"><span class="for">Stream</span><h3>A Level</h3><ul><li>Computer Science</li><li>Accounting and Economics</li><li>Business and Mathematics</li><li>Explore your subject and its link to technology</li></ul></article>
+      <article class="card">
+        <div class="card-top">
+          <span class="stream-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M6 10.5v5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5"/></svg></span>
+          <div><span class="for">Stream</span><h3>O Level</h3></div>
+        </div>
+        <ul>
+          <li>Students who study ICT</li>
+          <li>Thinking about A Level Computer Science</li>
+          <li>Curious about Economics or Finance</li>
+          <li>Interested in financial careers</li>
+        </ul>
+      </article>
+      <article class="card card-alt">
+        <div class="card-top">
+          <span class="stream-icon is-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2.5Z"/><path d="M6 21h14"/></svg></span>
+          <div><span class="for">Stream</span><h3>A Level</h3></div>
+        </div>
+        <ul>
+          <li>Computer Science</li>
+          <li>Accounting and Economics</li>
+          <li>Business and Mathematics</li>
+          <li>Explore your subject and its link to technology</li>
+        </ul>
+      </article>
     </div>
   </div>
 </section>
 
 <!-- Section 6: Programs -->
-<section id="programs" style="padding-top:0">
+<section id="programs" class="programs-sec">
   <div class="wrap">
     <div class="eyebrow">Programs and competitions</div>
     <h2 class="h2">Learn it, then prove it.</h2>
     <div class="prog">
       <article class="panel wide">
-        <h3>Debugging Challenge</h3>
+        <div class="panel-head">
+          <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 9h8M8 13h6M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6Z"/><path d="M3 10h3M18 10h3M4 16l2.5-1M20 16l-2.5-1M4 6l2.5 1.5M20 6l-2.5 1.5"/></svg></span>
+          <h3>Debugging Challenge</h3>
+        </div>
         <p>Every challenge follows four moves: find the error, understand why it happened, correct it and test the fix. This function should return a grade, but a student with 91 marks gets the wrong one. Click the line that is broken.</p>
         <div class="dbg">
           <div>
+            <div class="editor-chrome" aria-hidden="true"><span></span><span></span><span></span><small>grade.py</small></div>
             <div class="lines" id="lines"></div>
             <div class="dmsg" id="dmsg" aria-live="polite"></div>
           </div>
@@ -253,7 +346,10 @@
         </div>
       </article>
       <article class="panel">
-        <h3>CodeRush</h3>
+        <div class="panel-head">
+          <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></svg></span>
+          <h3>CodeRush</h3>
+        </div>
         <p>A regular coding and problem-solving competition. Logic, algorithms, debugging and programming, at three levels.</p>
         <div class="levels">
           <div class="lv a"><i><s></s><s></s><s></s></i><b>Beginner</b><span>Little or no programming</span></div>
@@ -262,18 +358,27 @@
         </div>
       </article>
       <article class="panel solve">
-        <h3>Solve It With Technology</h3>
+        <div class="panel-head">
+          <span class="panel-icon is-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V18a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 3Z"/><path d="M9 22h6"/></svg></span>
+          <h3>Solve It With Technology</h3>
+        </div>
         <p>No advanced programming needed. Mixed teams of finance, accounting, economics and CS students get a real problem.</p>
         <p class="quote">A small business wants to understand why its expenses are increasing. How can technology help analyse the problem and improve financial decision-making?</p>
         <ul><li class="chip">Financial analysis</li><li class="chip">Spreadsheet model</li><li class="chip">Data dashboard</li><li class="chip">Technological solution</li><li class="chip">Presentation</li></ul>
       </article>
       <article class="panel">
-        <h3>AI Awareness Programme</h3>
+        <div class="panel-head">
+          <span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></span>
+          <h3>AI Awareness Programme</h3>
+        </div>
         <p>How AI works, and how it may change the fields students are heading into.</p>
         <div class="chips"><span class="chip">What is AI?</span><span class="chip">How does AI learn?</span><span class="chip">AI in Business</span><span class="chip">AI in Accounting</span><span class="chip">AI in Economics</span><span class="chip">AI in Education</span><span class="chip">Responsible use</span></div>
       </article>
       <article class="panel">
-        <h3>Cybersecurity Awareness</h3>
+        <div class="panel-head">
+          <span class="panel-icon is-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h3>Cybersecurity Awareness</h3>
+        </div>
         <p>Digital safety for every stream, especially for those who will handle sensitive financial or business information.</p>
         <div class="chips"><span class="chip">Password security</span><span class="chip">Phishing</span><span class="chip">Online privacy</span><span class="chip">Social engineering</span><span class="chip">Digital identity</span><span class="chip">Financial security</span></div>
       </article>
@@ -282,7 +387,7 @@
 </section>
 
 <!-- Section 7: Core Members Tab -->
-<section id="members" style="background:var(--surface);border-block:1px solid var(--line)">
+<section id="members" class="surface-band">
   <div class="wrap">
     <div class="sec-bar">
       <div>
@@ -291,7 +396,14 @@
         <p class="lede">Meet the students leading CodeBridge and helping members turn ideas into practical work.</p>
       </div>
     </div>
-    <div class="team" id="memberGrid" aria-busy="true"><div class="team-row"><div class="skeleton round" aria-hidden="true"></div><div class="skeleton round" aria-hidden="true"></div><div class="skeleton round" aria-hidden="true"></div></div></div>
+    <div class="team" id="memberGrid" aria-busy="true">
+      <div class="team-grid">
+        <div class="skeleton member-skel" aria-hidden="true"></div>
+        <div class="skeleton member-skel" aria-hidden="true"></div>
+        <div class="skeleton member-skel" aria-hidden="true"></div>
+        <div class="skeleton member-skel" aria-hidden="true"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -304,38 +416,54 @@
         <h2 class="h2">Society Projects</h2>
         <p class="lede">Tools, applications, models, and systems built by students associated with CodeBridge.</p>
       </div>
-    </div>
-    <div class="carousel-controls" id="projectCarouselControls" hidden>
-      <span class="carousel-position" id="projectCarouselPosition" aria-live="polite"></span>
-      <button class="carousel-button" type="button" data-carousel-prev="projGrid" aria-label="Previous projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-button" type="button" data-carousel-next="projGrid" aria-label="Next projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="carousel-controls" id="projectCarouselControls" hidden>
+        <span class="carousel-position" id="projectCarouselPosition" aria-live="polite"></span>
+        <button class="carousel-button" type="button" data-carousel-prev="projGrid" aria-label="Previous projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="carousel-button" type="button" data-carousel-next="projGrid" aria-label="Next projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
     </div>
     <div class="proj-grid carousel-track" id="projGrid" role="region" aria-roledescription="carousel" aria-label="Completed member projects" tabindex="0" aria-busy="true"><div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div></div>
   </div>
 </section>
 
-<!-- Section 9: Events & Seminars Tab -->
-<section id="announcements" style="background:var(--surface);border-block:1px solid var(--line)">
-  <div class="wrap"><div class="sec-bar"><div><div class="eyebrow">From the society</div><h2 class="h2">Announcements</h2><p class="lede">News, opportunities, and updates from CodeBridge.</p></div></div>
-    <div class="carousel-controls" id="announcementCarouselControls" hidden>
-      <span class="carousel-position" id="announcementCarouselPosition" aria-live="polite"></span>
-      <button class="carousel-button" type="button" data-carousel-prev="announcementGrid" aria-label="Previous announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-button" type="button" data-carousel-next="announcementGrid" aria-label="Next announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+<!-- Section 9: Announcements, Achievements, Events -->
+<section id="announcements" class="surface-band">
+  <div class="wrap">
+    <div class="sec-bar">
+      <div>
+        <div class="eyebrow">From the society</div>
+        <h2 class="h2">Announcements</h2>
+        <p class="lede">News, opportunities, and updates from CodeBridge.</p>
+      </div>
+      <div class="carousel-controls" id="announcementCarouselControls" hidden>
+        <span class="carousel-position" id="announcementCarouselPosition" aria-live="polite"></span>
+        <button class="carousel-button" type="button" data-carousel-prev="announcementGrid" aria-label="Previous announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="carousel-button" type="button" data-carousel-next="announcementGrid" aria-label="Next announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
     </div>
     <div class="event-grid carousel-track" id="announcementGrid" role="region" aria-roledescription="carousel" aria-label="CodeBridge announcements" tabindex="0" aria-busy="true"><div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div></div>
   </div>
 </section>
+
 <section id="achievements">
-  <div class="wrap"><div class="sec-bar"><div><div class="eyebrow">What we have accomplished</div><h2 class="h2">Achievements</h2><p class="lede">Milestones and recognition earned by CodeBridge and its members.</p></div></div>
-    <div class="carousel-controls" id="achievementCarouselControls" hidden>
-      <span class="carousel-position" id="achievementCarouselPosition" aria-live="polite"></span>
-      <button class="carousel-button" type="button" data-carousel-prev="achievementGrid" aria-label="Previous achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-button" type="button" data-carousel-next="achievementGrid" aria-label="Next achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+  <div class="wrap">
+    <div class="sec-bar">
+      <div>
+        <div class="eyebrow">What we have accomplished</div>
+        <h2 class="h2">Achievements</h2>
+        <p class="lede">Milestones and recognition earned by CodeBridge and its members.</p>
+      </div>
+      <div class="carousel-controls" id="achievementCarouselControls" hidden>
+        <span class="carousel-position" id="achievementCarouselPosition" aria-live="polite"></span>
+        <button class="carousel-button" type="button" data-carousel-prev="achievementGrid" aria-label="Previous achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="carousel-button" type="button" data-carousel-next="achievementGrid" aria-label="Next achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
     </div>
     <div class="event-grid carousel-track" id="achievementGrid" role="region" aria-roledescription="carousel" aria-label="CodeBridge achievements" tabindex="0" aria-busy="true"><div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div></div>
   </div>
 </section>
-<section id="events" style="background:var(--surface);border-block:1px solid var(--line)">
+
+<section id="events" class="surface-band">
   <div class="wrap">
     <div class="sec-bar">
       <div>
@@ -343,11 +471,11 @@
         <h2 class="h2">Events &amp; Seminars</h2>
         <p class="lede">Moments from our workshops, coding competitions, guest seminars, and orientation sessions.</p>
       </div>
-    </div>
-    <div class="carousel-controls" id="eventCarouselControls" hidden>
-      <span class="carousel-position" id="eventCarouselPosition" aria-live="polite"></span>
-      <button class="carousel-button" type="button" data-carousel-prev="eventGrid" aria-label="Previous events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-button" type="button" data-carousel-next="eventGrid" aria-label="Next events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="carousel-controls" id="eventCarouselControls" hidden>
+        <span class="carousel-position" id="eventCarouselPosition" aria-live="polite"></span>
+        <button class="carousel-button" type="button" data-carousel-prev="eventGrid" aria-label="Previous events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="carousel-button" type="button" data-carousel-next="eventGrid" aria-label="Next events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
     </div>
     <div class="event-grid carousel-track" id="eventGrid" role="region" aria-roledescription="carousel" aria-label="CodeBridge events and seminars" tabindex="0" aria-busy="true"><div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div></div>
   </div>
@@ -356,14 +484,16 @@
 <!-- Section 10: Application Form & Contact Info -->
 <section id="apply" class="final">
   <div class="wrap">
-    <div class="eyebrow" style="color:rgba(244,246,249,.75)">Join the team</div>
-    <h2>Apply to <em>CodeBridge</em>.</h2>
-
-    <!-- Instagram contact info -->
-    <div class="contact-links">
-      <a href="https://instagram.com/codebridge._" target="_blank" rel="noopener" class="contact-pill">
-        Instagram: @codebridge._
-      </a>
+    <div class="final-head">
+      <div class="eyebrow">Join the team</div>
+      <h2>Apply to <em>CodeBridge</em>.</h2>
+      <p class="final-lede">Open to O and A Level students at Chenab College Jhang across Computer Science, Accounting, Economics and Business.</p>
+      <div class="contact-links">
+        <a href="https://instagram.com/codebridge._" target="_blank" rel="noopener noreferrer" class="contact-pill">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg>
+          Instagram: @codebridge._
+        </a>
+      </div>
     </div>
 
     <form class="app-card" id="appForm">
@@ -382,7 +512,7 @@
           <label class="q-lbl" for="q2">2. Class/Grade *</label>
           <input type="text" id="q2" name="classGrade" placeholder="e.g. O2, O3, A1, A2" maxlength="80" required>
         </div>
-        <div class="app-q full">
+        <div class="app-q">
           <label class="q-lbl" for="q3">3. Whatsapp number *</label>
           <input type="tel" id="q3" name="whatsapp" placeholder="e.g. 0300-0000000" autocomplete="tel" maxlength="32" required>
         </div>
@@ -410,10 +540,10 @@
         </div>
       </div>
 
-      <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center">
-        <label style="display:flex;gap:.6rem;align-items:flex-start;color:var(--ink);font-size:.88rem;max-width:60ch"><input type="checkbox" name="consent" required style="margin-top:.3rem;accent-color:var(--teal)"> I agree that CodeBridge may use these details to review and respond to my application.</label>
+      <div class="form-consent">
+        <label><input type="checkbox" name="consent" required> I agree that CodeBridge may use these details to review and respond to my application.</label>
       </div>
-      <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center">
+      <div class="form-submit-row">
         <button type="submit" class="btn pri" id="submitApplication">Submit Application</button>
       </div>
       <div class="app-status" id="appStatus" role="status"></div>
@@ -423,9 +553,33 @@
 </main>
 
 <footer>
-  <div class="wrap">
-    <div class="brandf"><svg viewBox="0 34 128 70" aria-hidden="true" style="--ink:var(--bg)"><use href="#cb"/></svg><span class="wm" style="font-size:1.3rem"><span>code</span><b>bridge</b></span></div>
-    <span>Computer Science, Technology &amp; Finance Society · Learn. Think. Build. <a class="admin-link" href="/admin/">Admin</a></span>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brandf" href="#top" aria-label="Back to top">
+        <svg viewBox="0 34 128 70" aria-hidden="true"><use href="#cb"/></svg>
+        <span class="wm"><span>code</span><b>bridge</b></span>
+      </a>
+      <p>Computer Science, Technology &amp; Finance Society at Chenab College Jhang.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="#financetech">FinanceTech</a>
+      <a href="#join">Who Can Join</a>
+      <a href="#programs">Programs</a>
+      <a href="#members">Core Members</a>
+      <a href="#projects">Projects</a>
+      <a href="#announcements">Announcements</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#events">Events</a>
+    </nav>
+    <div class="footer-right">
+      <a href="https://instagram.com/codebridge._" target="_blank" rel="noopener noreferrer">Instagram (@codebridge._)</a>
+      <a href="#apply">Apply to Join</a>
+      <a href="/admin/" class="admin-link">Admin Portal</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>Chenab College Jhang · Learn. Think. Build.</span>
+    <span>CodeBridge Society</span>
   </div>
 </footer>
 

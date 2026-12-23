@@ -1,17 +1,121 @@
 import { countWords, limitWords } from '/js/word-limit.mjs';
+import { CARGO } from '/js/scene.mjs';
+
 (function(){
   var motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var pendingReveals=[];
+  function revealElement(el){
+    el.classList.add('is-visible');
+    if(revealObserver)revealObserver.unobserve(el);
+  }
+  function sweepPassedReveals(){
+    if(!pendingReveals.length)return;
+    var cutoff=window.innerHeight*1.04;
+    pendingReveals=pendingReveals.filter(function(el){
+      if(el.classList.contains('is-visible'))return false;
+      if(el.getBoundingClientRect().top<=cutoff){
+        revealElement(el);
+        return false;
+      }
+      return true;
+    });
+  }
   var revealObserver=!motionPreference.matches&&'IntersectionObserver' in window?new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}});
-  },{rootMargin:'0px 0px -6% 0px',threshold:.08}):null;
+    entries.forEach(function(entry){
+      if(entry.isIntersecting||entry.boundingClientRect.top<=window.innerHeight){
+        revealElement(entry.target);
+      }
+    });
+  },{rootMargin:'0px 0px 4% 0px',threshold:.01}):null;
   window.observeCodeBridgeMotion=function(root){
     if(!revealObserver||motionPreference.matches||!root||!root.querySelectorAll)return;
-    root.querySelectorAll('.area,.prog article,.aud article,.team article,.proj-grid article,.announcement-grid article,.achievement-grid article,.event-grid article').forEach(function(element,index){
+    var selector='.bank,.track,.twoway,.area,.prog article,.aud article,.team article,.proj-grid article,.announcement-grid article,.achievement-grid article,.event-grid article';
+    root.querySelectorAll(selector).forEach(function(element,index){
       if(element.classList.contains('motion-reveal'))return;
-      element.classList.add('motion-reveal');element.style.setProperty('--reveal-delay',Math.min(index%3,2)*70+'ms');revealObserver.observe(element);
+      element.classList.add('motion-reveal');
+      element.style.setProperty('--reveal-delay',Math.min(index%4,3)*55+'ms');
+      if(element.getBoundingClientRect().top<=window.innerHeight*1.02){
+        element.classList.add('is-visible');
+      }else{
+        revealObserver.observe(element);
+        pendingReveals.push(element);
+      }
     });
   };
   window.observeCodeBridgeMotion(document);
+
+  /* Animated Hero Third Word (reusing existing CARGO collection from scene.mjs) */
+  var heroWordWrap=document.getElementById('heroWordWrap');
+  var heroWordSizer=document.getElementById('heroWordSizer');
+  var heroWordCurrent=document.getElementById('heroWord');
+  var heroWords=['Build'].concat(CARGO.map(function(pair){return pair[1]}));
+  var heroWordIndex=0;
+  var heroWordTimer=0;
+  var heroTransitionTimer=0;
+  if(heroWordWrap&&heroWordSizer&&heroWordCurrent&&heroWords.length>1){
+    var longest=heroWords.reduce(function(best,word){return word.length>best.length?word:best},heroWords[0]);
+    heroWordSizer.textContent=longest+'.';
+    function ensureSingleActiveHeroWord(){
+      var extras=heroWordWrap.querySelectorAll('.w3');
+      extras.forEach(function(node){
+        if(node!==heroWordCurrent)node.remove();
+      });
+      if(!heroWordWrap.contains(heroWordCurrent)){
+        heroWordCurrent=document.createElement('span');
+        heroWordCurrent.id='heroWord';
+        heroWordCurrent.textContent=heroWords[heroWordIndex]+'.';
+        heroWordWrap.appendChild(heroWordCurrent);
+      }
+      heroWordCurrent.className='w3 is-active';
+    }
+    function swapHeroWord(){
+      if(document.hidden||motionPreference.matches)return;
+      ensureSingleActiveHeroWord();
+      var nextIndex=(heroWordIndex+1)%heroWords.length;
+      var nextText=heroWords[nextIndex]+'.';
+      var outgoing=heroWordCurrent;
+      outgoing.removeAttribute('id');
+      var incoming=document.createElement('span');
+      incoming.id='heroWord';
+      incoming.className='w3 is-entering';
+      incoming.textContent=nextText;
+      heroWordWrap.appendChild(incoming);
+      void incoming.offsetWidth;
+      outgoing.className='w3 is-leaving';
+      incoming.className='w3 is-active';
+      heroWordCurrent=incoming;
+      heroWordIndex=nextIndex;
+      window.clearTimeout(heroTransitionTimer);
+      heroTransitionTimer=window.setTimeout(function(){
+        if(outgoing!==heroWordCurrent&&outgoing.parentNode===heroWordWrap){
+          outgoing.remove();
+        }
+      },700);
+    }
+    function startHeroRotation(){
+      window.clearInterval(heroWordTimer);
+      ensureSingleActiveHeroWord();
+      if(motionPreference.matches)return;
+      heroWordTimer=window.setInterval(swapHeroWord,2900);
+    }
+    function handleMotionChange(){
+      window.clearInterval(heroWordTimer);
+      window.clearTimeout(heroTransitionTimer);
+      if(motionPreference.matches){
+        heroWordIndex=0;
+        heroWordCurrent.textContent='Build.';
+        ensureSingleActiveHeroWord();
+      }else{
+        startHeroRotation();
+      }
+    }
+    document.addEventListener('visibilitychange',function(){
+      if(document.hidden){window.clearInterval(heroWordTimer);}
+      else{startHeroRotation();}
+    });
+    motionPreference.addEventListener('change',handleMotionChange);
+    startHeroRotation();
+  }
 
   /* Mobile Nav */
   var burger=document.getElementById('burger'), mp=document.getElementById('mpanel');
@@ -20,20 +124,36 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
   mp.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mp.classList.contains('open')){closeMenu();burger.focus()}});
 
-  /* Reading progress and current section */
+  /* Reading progress, scrolled navbar state, scroll reveals and deterministic scroll-spy */
   var header=document.querySelector('.top'), progressFrame=0;
-  function showProgress(){progressFrame=0;var room=document.documentElement.scrollHeight-innerHeight;header.style.setProperty('--read',room>0?Math.min(1,scrollY/room).toFixed(4):0)}
+  var navLinks=Array.from(document.querySelectorAll('.nav a[href^="#"]:not(.nav-cta)'));
+  var spyTargets=navLinks.map(function(link){return {link:link,el:document.querySelector(link.hash)}}).filter(function(item){return Boolean(item.el)});
+  function updateScrollSpy(){
+    var anchor=window.innerHeight*0.38;
+    var active=null;
+    if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-40&&spyTargets.length){
+      active=spyTargets[spyTargets.length-1].link;
+    }else{
+      spyTargets.forEach(function(item){
+        if(item.el.getBoundingClientRect().top<=anchor)active=item.link;
+      });
+    }
+    navLinks.forEach(function(link){
+      if(link===active)link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function showProgress(){
+    progressFrame=0;
+    var room=document.documentElement.scrollHeight-innerHeight;
+    header.style.setProperty('--read',room>0?Math.min(1,scrollY/room).toFixed(4):0);
+    header.classList.toggle('is-scrolled',scrollY>16);
+    sweepPassedReveals();
+    updateScrollSpy();
+  }
   addEventListener('scroll',function(){if(!progressFrame)progressFrame=requestAnimationFrame(showProgress)},{passive:true});
   addEventListener('resize',showProgress,{passive:true}); showProgress();
-  var navLinks=document.querySelectorAll('.nav a[href^="#"]:not(.nav-cta)');
-  var sectionObserver=new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){navLinks.forEach(function(link){
-      if(link.hash!=='#'+entry.target.id)return;
-      if(entry.isIntersecting)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');
-    })});
-  },{rootMargin:'-40% 0px -55% 0px'});
-  navLinks.forEach(function(link){var target=document.querySelector(link.hash);if(target)sectionObserver.observe(target)});
-  var drawObserver=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('drawn');drawObserver.unobserve(entry.target)}})},{threshold:.35});
+  var drawObserver=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('drawn');drawObserver.unobserve(entry.target)}})},{threshold:.3});
   document.querySelectorAll('[data-draw]').forEach(function(element){drawObserver.observe(element)});
 
   /* Pipeline */
@@ -50,7 +170,7 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
   var stages=[
    {k:'Problem',t:'Understand the problem',d:'A school wants to automatically calculate student grades. Design a system that receives marks and determines grades.',
     body:'<ol class="list"><li>Understand the problem.</li><li>Break it into smaller parts.</li><li>Design the logic.</li><li>Create an algorithm.</li><li>Write pseudocode.</li><li>Implement the solution.</li></ol>',
-    right:'<div class="quote" style="margin-top:0;font-size:1.25rem;font-weight:700;letter-spacing:-.01em">“A school wants to automatically calculate student grades. Design a system that receives marks and determines grades.”</div><p style="margin-top:1rem">Nothing here mentions a programming language. That is deliberate. The thinking comes first.</p>'},
+    right:'<div class="quote" style="margin-top:0;font-size:1.2rem;font-weight:700;letter-spacing:-.01em">“A school wants to automatically calculate student grades. Design a system that receives marks and determines grades.”</div><p style="margin-top:1rem">Nothing here mentions a programming language. That is deliberate. The thinking comes first.</p>'},
    {k:'Logic',t:'Break it into smaller parts',d:'Split the big problem into questions you can answer one at a time.',
     body:'<ol class="list"><li>How do we receive the marks?</li><li>Are the marks valid, between 0 and 100?</li><li>Where are the grade boundaries?</li><li>How do we decide which boundary a mark passes?</li><li>How do we show the result?</li></ol>',
     right:'<div class="chips" style="margin-top:0"><span class="chip">input</span><span class="chip">validation</span><span class="chip">comparison</span><span class="chip">selection</span><span class="chip">output</span></div><p style="margin-top:1rem">Example boundaries used here: A from 80, B from 65, C from 50, otherwise F.</p>'},
@@ -124,13 +244,23 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
   [0,25,50,75,100].forEach(function(p){gh+='<line class="ax" x1="'+X0+'" x2="'+X1+'" y1="'+sy(p)+'" y2="'+sy(p)+'"/><text class="tx" x="42" y="'+(sy(p)+3)+'" text-anchor="end">'+p+'</text>'});
   g.innerHTML=gh;
   var dem=document.getElementById('dem'), sup=document.getElementById('sup');
+  var scenariosWrap=document.getElementById('scenarios');
+  var scenarioButtons=scenariosWrap?Array.from(scenariosWrap.querySelectorAll('button')):[];
   var base={p:(160-20)/4,q:160-2*((160-20)/4)};
+  function syncScenarioActive(a,c){
+    scenarioButtons.forEach(function(btn){
+      var match=Math.abs(+btn.dataset.dem-a)<1&&Math.abs(+btn.dataset.sup-c)<1;
+      btn.classList.toggle('is-active',match);
+      btn.setAttribute('aria-pressed',String(match));
+    });
+  }
   function sim(a,c){
     var p=(a-c)/4, q=a-2*p;
     var dl=document.getElementById('dl'), sl=document.getElementById('sl');
     dl.setAttribute('x1',sx(a));dl.setAttribute('y1',sy(0));dl.setAttribute('x2',sx(a-2*PMAX));dl.setAttribute('y2',sy(PMAX));
     sl.setAttribute('x1',sx(c));sl.setAttribute('y1',sy(0));sl.setAttribute('x2',sx(c+2*PMAX));sl.setAttribute('y2',sy(PMAX));
     var e=document.getElementById('eq'); e.setAttribute('cx',sx(q)); e.setAttribute('cy',sy(p));
+    var eh=document.getElementById('eqHalo'); if(eh){eh.setAttribute('cx',sx(q)); eh.setAttribute('cy',sy(p));}
     var gx=document.getElementById('gx'); gx.setAttribute('x1',sx(q));gx.setAttribute('x2',sx(q));gx.setAttribute('y1',sy(p));gx.setAttribute('y2',sy(0));
     var gy=document.getElementById('gy'); gy.setAttribute('x1',sx(0));gy.setAttribute('x2',sx(q));gy.setAttribute('y1',sy(p));gy.setAttribute('y2',sy(p));
     var dt=document.getElementById('dtxt'); dt.setAttribute('x',sx(a-2*14)+8); dt.setAttribute('y',sy(14)-4);
@@ -139,6 +269,7 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
     document.getElementById('rq').textContent=Math.round(q*10)/10;
     document.getElementById('demv').textContent=(a>160?'higher':a<160?'lower':'starting level');
     document.getElementById('supv').textContent=(c>20?'higher':c<20?'lower':'starting level');
+    syncScenarioActive(a,c);
     var dp=Math.round((p-base.p)*10)/10, dq=Math.round((q-base.q)*10)/10, msg;
     if(dp===0&&dq===0) msg='This is the starting market. Move a slider to shift demand or supply.';
     else msg='Compared with the start, price is '+(dp>0?'up Rs '+dp:dp<0?'down Rs '+Math.abs(dp):'unchanged')+' and quantity is '+(dq>0?'up '+dq:dq<0?'down '+Math.abs(dq):'unchanged')+' notebooks.';
@@ -147,7 +278,7 @@ import { countWords, limitWords } from '/js/word-limit.mjs';
   var simFrame=0;
   function simFromSliders(){cancelAnimationFrame(simFrame);sim(+dem.value,+sup.value)}
   dem.addEventListener('input',simFromSliders); sup.addEventListener('input',simFromSliders); simFromSliders();
-  document.getElementById('scenarios').addEventListener('click',function(e){
+  scenariosWrap.addEventListener('click',function(e){
     var choice=e.target.closest('button'); if(!choice)return;
     var fromD=+dem.value, fromS=+sup.value, toD=+choice.dataset.dem, toS=+choice.dataset.sup, begun=performance.now();
     cancelAnimationFrame(simFrame);
